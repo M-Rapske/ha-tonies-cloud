@@ -14,3 +14,9 @@ pytest_plugins = ["pytest_homeassistant_custom_component"]
 @pytest.fixture(autouse=True)
 def auto_enable(enable_custom_integrations):
     yield
+
+
+@pytest.fixture(scope="session", autouse=True)
+def mock_bluetooth_adapters():
+    """Bluetooth is not used here, and the original does not match every habluetooth version."""
+    yield
