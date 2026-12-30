@@ -92,6 +92,13 @@ async def test_card_and_upload(hass, cloud, entry, hass_client, hass_ws_client):
     assert cloud.creative["C1"]["chapters"][-1]["title"] == "Aufnahme"
 
 
+async def test_no_warnings(hass, cloud, entry, caplog):
+    await hass.services.async_call(DOMAIN, "refresh", {}, blocking=True)
+    await hass.async_block_till_done()
+    lines = [r.getMessage() for r in caplog.records if r.levelname in ("WARNING", "ERROR") and "tonies_cloud" in r.getMessage()]
+    assert [x for x in lines if "has not been tested" not in x] == []
+
+
 async def test_unload(hass, cloud, entry):
     assert await hass.config_entries.async_unload(entry.entry_id)
     await hass.async_block_till_done()

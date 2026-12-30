@@ -389,6 +389,7 @@ class ToniesCoordinator(DataUpdateCoordinator[dict[str, Any]]):
 
         updated()
         self._count()
+        self.async_changed()  # the entities were created before the trackers were known
         entry.async_on_unload(self.async_add_listener(updated))
         entry.async_on_unload(async_track_time_change(self.hass, self._minute, second=0))
         entry.async_on_unload(
