@@ -1,0 +1,175 @@
+{
+  "entity": {
+    "binary_sensor": {
+      "awake": {
+        "default": "mdi:speaker-wireless"
+      },
+      "settings_pending": {
+        "default": "mdi:cloud-sync"
+      },
+      "converting": {
+        "default": "mdi:cog-sync"
+      },
+      "conversion_problem": {
+        "default": "mdi:file-music"
+      }
+    },
+    "sensor": {
+      "awake_today": {
+        "default": "mdi:timer-outline"
+      },
+      "starts_today": {
+        "default": "mdi:counter"
+      },
+      "last_awake": {
+        "default": "mdi:history"
+      },
+      "firmware": {
+        "default": "mdi:chip"
+      },
+      "registered": {
+        "default": "mdi:calendar-check"
+      },
+      "content": {
+        "default": "mdi:music-clef-treble"
+      },
+      "free": {
+        "default": "mdi:timer-sand"
+      },
+      "chapters": {
+        "default": "mdi:playlist-music"
+      },
+      "last_change": {
+        "default": "mdi:clock-edit-outline"
+      },
+      "collection": {
+        "default": "mdi:account-group"
+      },
+      "collection_time": {
+        "default": "mdi:book-music"
+      },
+      "creative_tonies": {
+        "default": "mdi:account-edit"
+      },
+      "notifications": {
+        "default": "mdi:message-text"
+      }
+    },
+    "select": {
+      "max_volume": {
+        "default": "mdi:volume-high"
+      },
+      "max_headphone_volume": {
+        "default": "mdi:headphones"
+      },
+      "led": {
+        "default": "mdi:led-on"
+      },
+      "tap_direction": {
+        "default": "mdi:gesture-tap"
+      },
+      "night_volume": {
+        "default": "mdi:volume-low"
+      },
+      "day_volume": {
+        "default": "mdi:volume-high"
+      },
+      "night_led": {
+        "default": "mdi:led-off"
+      },
+      "day_led": {
+        "default": "mdi:led-on"
+      }
+    },
+    "switch": {
+      "tap_and_tilt": {
+        "default": "mdi:gesture-tap"
+      },
+      "schedule": {
+        "default": "mdi:calendar-clock"
+      },
+      "schedule_headphones": {
+        "default": "mdi:headphones"
+      },
+      "live": {
+        "default": "mdi:playlist-plus"
+      },
+      "private": {
+        "default": "mdi:home-lock"
+      }
+    },
+    "text": {
+      "name": {
+        "default": "mdi:rename"
+      }
+    },
+    "time": {
+      "night_start": {
+        "default": "mdi:weather-night"
+      },
+      "day_start": {
+        "default": "mdi:weather-sunny"
+      }
+    },
+    "button": {
+      "shuffle": {
+        "default": "mdi:shuffle-variant"
+      },
+      "clear": {
+        "default": "mdi:playlist-remove"
+      },
+      "refresh": {
+        "default": "mdi:refresh"
+      }
+    },
+    "event": {
+      "collection_change": {
+        "default": "mdi:account-plus"
+      }
+    }
+  },
+  "services": {
+    "add_audio": {
+      "service": "mdi:music-note-plus"
+    },
+    "load_podcast": {
+      "service": "mdi:podcast"
+    },
+    "load_folder": {
+      "service": "mdi:folder-music"
+    },
+    "remove_chapter": {
+      "service": "mdi:playlist-remove"
+    },
+    "rename_chapter": {
+      "service": "mdi:rename"
+    },
+    "move_chapter": {
+      "service": "mdi:swap-vertical"
+    },
+    "sort_chapters": {
+      "service": "mdi:sort"
+    },
+    "edit_chapters": {
+      "service": "mdi:playlist-edit"
+    },
+    "clear": {
+      "service": "mdi:delete-sweep"
+    },
+    "set_lock": {
+      "service": "mdi:lock"
+    },
+    "remove_tune": {
+      "service": "mdi:music-note-off"
+    },
+    "read_messages": {
+      "service": "mdi:message-check"
+    },
+    "refresh": {
+      "service": "mdi:refresh"
+    },
+    "get_collection": {
+      "service": "mdi:account-group"
+    }
+  }
+}

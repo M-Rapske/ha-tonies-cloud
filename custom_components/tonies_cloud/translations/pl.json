@@ -1,0 +1,259 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Zaloguj się do tonies",
+        "description": "Użyj konta my.tonies.com. Home Assistant zapisuje hasło i używa go tylko do logowania w login.tonies.com.",
+        "data": {
+          "username": "Adres e-mail",
+          "password": "Hasło"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Zaloguj się ponownie",
+        "description": "Logowanie dla {username} zostało odrzucone. Wpisz aktualne hasło.",
+        "data": {
+          "password": "Hasło"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Nieprawidłowy e-mail lub hasło.",
+      "cannot_connect": "Chmura tonies jest niedostępna.",
+      "unknown": "Nieoczekiwany błąd. Szczegóły w dzienniku."
+    },
+    "abort": {
+      "already_configured": "To konto jest już skonfigurowane.",
+      "reauth_successful": "Logowanie znów działa.",
+      "unique_id_mismatch": "To inne konto tonies."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Aktualizacja",
+        "data": {
+          "scan_interval": "Aktualizuj co"
+        }
+      },
+      "tracker": {
+        "title": "Czas aktywności: {box}",
+        "description": "Toniebox pierwszej generacji jest w sieci Wi-Fi tylko, gdy jest aktywny. Wybierz jego tracker, na przykład z FRITZ!Box Tools. Adres MAC: {mac}. Bez wyboru integracja szuka sama.",
+        "data": {
+          "tracker": "Tracker urządzenia"
+        }
+      }
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "awake": {
+        "name": "Aktywny"
+      },
+      "settings_pending": {
+        "name": "Ustawienia oczekują"
+      },
+      "converting": {
+        "name": "Konwersja"
+      },
+      "conversion_problem": {
+        "name": "Wynik konwersji"
+      }
+    },
+    "sensor": {
+      "awake_today": {
+        "name": "Aktywny dzisiaj"
+      },
+      "starts_today": {
+        "name": "Uruchomienia dzisiaj"
+      },
+      "last_awake": {
+        "name": "Ostatnio aktywny"
+      },
+      "firmware": {
+        "name": "Oprogramowanie"
+      },
+      "registered": {
+        "name": "Skonfigurowano"
+      },
+      "content": {
+        "name": "Zawartość"
+      },
+      "free": {
+        "name": "Wolny czas"
+      },
+      "chapters": {
+        "name": "Rozdziały"
+      },
+      "last_change": {
+        "name": "Ostatnia zmiana"
+      },
+      "collection": {
+        "name": "Kolekcja"
+      },
+      "collection_time": {
+        "name": "Czas trwania kolekcji"
+      },
+      "creative_tonies": {
+        "name": "Kreatywne Tonies"
+      },
+      "notifications": {
+        "name": "Wiadomości"
+      }
+    },
+    "select": {
+      "max_volume": {
+        "name": "Maksymalna głośność"
+      },
+      "max_headphone_volume": {
+        "name": "Maksymalna głośność słuchawek"
+      },
+      "led": {
+        "name": "Dioda LED",
+        "state": {
+          "on": "Włączona",
+          "dimmed": "Przyciemniona",
+          "off": "Wyłączona"
+        }
+      },
+      "tap_direction": {
+        "name": "Klepnięcie: następny rozdział",
+        "state": {
+          "left": "Z lewej",
+          "right": "Z prawej"
+        }
+      },
+      "night_volume": {
+        "name": "Harmonogram: głośność nocna"
+      },
+      "day_volume": {
+        "name": "Harmonogram: głośność dzienna"
+      },
+      "night_led": {
+        "name": "Harmonogram: LED w nocy",
+        "state": {
+          "on": "Włączona",
+          "dimmed": "Przyciemniona",
+          "off": "Wyłączona",
+          "unchanged": "Nie zmieniaj"
+        }
+      },
+      "day_led": {
+        "name": "Harmonogram: LED w dzień",
+        "state": {
+          "on": "Włączona",
+          "dimmed": "Przyciemniona",
+          "off": "Wyłączona",
+          "unchanged": "Nie zmieniaj"
+        }
+      }
+    },
+    "switch": {
+      "tap_and_tilt": {
+        "name": "Klepanie i przechylanie"
+      },
+      "schedule": {
+        "name": "Harmonogram"
+      },
+      "schedule_headphones": {
+        "name": "Harmonogram: także słuchawki"
+      },
+      "live": {
+        "name": "Nowe na początku"
+      },
+      "private": {
+        "name": "Tylko własne boxy"
+      }
+    },
+    "text": {
+      "name": {
+        "name": "Nazwa"
+      }
+    },
+    "time": {
+      "night_start": {
+        "name": "Harmonogram: noc od"
+      },
+      "day_start": {
+        "name": "Harmonogram: dzień od"
+      }
+    },
+    "button": {
+      "shuffle": {
+        "name": "Wymieszaj rozdziały"
+      },
+      "clear": {
+        "name": "Usuń wszystkie rozdziały"
+      },
+      "refresh": {
+        "name": "Aktualizuj teraz"
+      }
+    },
+    "event": {
+      "collection_change": {
+        "name": "Zmiana kolekcji",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "added": "Nowy Tonie",
+              "removed": "Tonie usunięty"
+            }
+          }
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "login_failed": {
+      "message": "Logowanie do tonies odrzucone. Zaloguj się ponownie."
+    },
+    "cloud_error": {
+      "message": "Chmura tonies nie przyjęła zmiany: {error}"
+    },
+    "not_allowed": {
+      "message": "Twoje konto tonies nie ma do tego uprawnień."
+    },
+    "gone": {
+      "message": "Tego Tonie nie ma już na koncie."
+    },
+    "too_many": {
+      "message": "Zbyt wiele zmian naraz. Poczekaj chwilę."
+    },
+    "no_creative": {
+      "message": "Wybierz kreatywnego Tonie."
+    },
+    "no_chapter": {
+      "message": "Rozdział „{chapter}” nie istnieje lub występuje kilka razy."
+    },
+    "full": {
+      "message": "Kreatywny Tonie jest pełny."
+    },
+    "empty": {
+      "message": "Plik jest pusty."
+    },
+    "too_large": {
+      "message": "Plik jest za duży."
+    },
+    "format": {
+      "message": "Nie można odczytać pliku jako dźwięku."
+    },
+    "not_found": {
+      "message": "Nie znaleziono pliku lub folderu."
+    },
+    "folder_empty": {
+      "message": "W tym folderze nie ma plików audio."
+    },
+    "path": {
+      "message": "Home Assistant nie może czytać tego folderu. Dodaj go do allowlist_external_dirs."
+    },
+    "address": {
+      "message": "Adres nie zaczyna się od http ani https."
+    },
+    "download": {
+      "message": "Pobieranie nie powiodło się: {error}"
+    },
+    "feed": {
+      "message": "Podcast nie ma odpowiedniego odcinka."
+    }
+  }
+}

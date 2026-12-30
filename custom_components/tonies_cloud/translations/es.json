@@ -1,0 +1,259 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Iniciar sesión en tonies",
+        "description": "Usa tu cuenta de my.tonies.com. Home Assistant guarda la contraseña y solo la usa para iniciar sesión en login.tonies.com.",
+        "data": {
+          "username": "Correo electrónico",
+          "password": "Contraseña"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Iniciar sesión de nuevo",
+        "description": "Se rechazó el inicio de sesión de {username}. Introduce la contraseña actual.",
+        "data": {
+          "password": "Contraseña"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Correo o contraseña incorrectos.",
+      "cannot_connect": "No se puede acceder a la nube de tonies.",
+      "unknown": "Error inesperado. Consulta el registro."
+    },
+    "abort": {
+      "already_configured": "Esta cuenta ya está configurada.",
+      "reauth_successful": "El inicio de sesión vuelve a funcionar.",
+      "unique_id_mismatch": "Es otra cuenta de tonies."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Actualización",
+        "data": {
+          "scan_interval": "Actualizar cada"
+        }
+      },
+      "tracker": {
+        "title": "Tiempo activa: {box}",
+        "description": "Una Toniebox de primera generación solo está en la wifi mientras está activa. Elige su rastreador, por ejemplo de FRITZ!Box Tools. Dirección MAC: {mac}. Sin elección, la integración busca sola.",
+        "data": {
+          "tracker": "Rastreador"
+        }
+      }
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "awake": {
+        "name": "Activa"
+      },
+      "settings_pending": {
+        "name": "Ajustes pendientes"
+      },
+      "converting": {
+        "name": "Convirtiendo"
+      },
+      "conversion_problem": {
+        "name": "Conversión"
+      }
+    },
+    "sensor": {
+      "awake_today": {
+        "name": "Activa hoy"
+      },
+      "starts_today": {
+        "name": "Encendidos hoy"
+      },
+      "last_awake": {
+        "name": "Última actividad"
+      },
+      "firmware": {
+        "name": "Firmware"
+      },
+      "registered": {
+        "name": "Configurada el"
+      },
+      "content": {
+        "name": "Contenido"
+      },
+      "free": {
+        "name": "Tiempo libre"
+      },
+      "chapters": {
+        "name": "Capítulos"
+      },
+      "last_change": {
+        "name": "Último cambio"
+      },
+      "collection": {
+        "name": "Colección"
+      },
+      "collection_time": {
+        "name": "Duración de la colección"
+      },
+      "creative_tonies": {
+        "name": "Tonies creativos"
+      },
+      "notifications": {
+        "name": "Mensajes"
+      }
+    },
+    "select": {
+      "max_volume": {
+        "name": "Volumen máximo"
+      },
+      "max_headphone_volume": {
+        "name": "Volumen máximo de auriculares"
+      },
+      "led": {
+        "name": "LED",
+        "state": {
+          "on": "Encendida",
+          "dimmed": "Atenuada",
+          "off": "Apagada"
+        }
+      },
+      "tap_direction": {
+        "name": "Toque para el siguiente capítulo",
+        "state": {
+          "left": "Desde la izquierda",
+          "right": "Desde la derecha"
+        }
+      },
+      "night_volume": {
+        "name": "Horario: volumen nocturno"
+      },
+      "day_volume": {
+        "name": "Horario: volumen diurno"
+      },
+      "night_led": {
+        "name": "Horario: LED de noche",
+        "state": {
+          "on": "Encendida",
+          "dimmed": "Atenuada",
+          "off": "Apagada",
+          "unchanged": "No cambiar"
+        }
+      },
+      "day_led": {
+        "name": "Horario: LED de día",
+        "state": {
+          "on": "Encendida",
+          "dimmed": "Atenuada",
+          "off": "Apagada",
+          "unchanged": "No cambiar"
+        }
+      }
+    },
+    "switch": {
+      "tap_and_tilt": {
+        "name": "Tocar e inclinar"
+      },
+      "schedule": {
+        "name": "Horario"
+      },
+      "schedule_headphones": {
+        "name": "Horario: también auriculares"
+      },
+      "live": {
+        "name": "Lo nuevo primero"
+      },
+      "private": {
+        "name": "Solo mis cajas"
+      }
+    },
+    "text": {
+      "name": {
+        "name": "Nombre"
+      }
+    },
+    "time": {
+      "night_start": {
+        "name": "Horario: noche desde"
+      },
+      "day_start": {
+        "name": "Horario: día desde"
+      }
+    },
+    "button": {
+      "shuffle": {
+        "name": "Mezclar capítulos"
+      },
+      "clear": {
+        "name": "Borrar todos los capítulos"
+      },
+      "refresh": {
+        "name": "Actualizar ahora"
+      }
+    },
+    "event": {
+      "collection_change": {
+        "name": "Cambio en la colección",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "added": "Nuevo Tonie",
+              "removed": "Tonie retirado"
+            }
+          }
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "login_failed": {
+      "message": "Se rechazó el inicio de sesión en tonies. Vuelve a iniciar sesión."
+    },
+    "cloud_error": {
+      "message": "La nube de tonies no aceptó el cambio: {error}"
+    },
+    "not_allowed": {
+      "message": "Tu cuenta de tonies no puede hacerlo en este hogar."
+    },
+    "gone": {
+      "message": "Este Tonie ya no está en la cuenta."
+    },
+    "too_many": {
+      "message": "Demasiados cambios seguidos. Espera un momento."
+    },
+    "no_creative": {
+      "message": "Elige un Tonie creativo."
+    },
+    "no_chapter": {
+      "message": "El capítulo \"{chapter}\" no existe o está repetido."
+    },
+    "full": {
+      "message": "El Tonie creativo está lleno."
+    },
+    "empty": {
+      "message": "El archivo está vacío."
+    },
+    "too_large": {
+      "message": "El archivo es demasiado grande."
+    },
+    "format": {
+      "message": "No se puede leer el archivo como audio."
+    },
+    "not_found": {
+      "message": "No se encontró el archivo o la carpeta."
+    },
+    "folder_empty": {
+      "message": "No hay archivos de audio en esta carpeta."
+    },
+    "path": {
+      "message": "Home Assistant no puede leer esta carpeta. Añádela a allowlist_external_dirs."
+    },
+    "address": {
+      "message": "La dirección no empieza por http o https."
+    },
+    "download": {
+      "message": "La descarga falló: {error}"
+    },
+    "feed": {
+      "message": "El podcast no tiene un episodio adecuado."
+    }
+  }
+}

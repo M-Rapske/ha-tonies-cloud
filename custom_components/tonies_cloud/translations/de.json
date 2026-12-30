@@ -1,0 +1,520 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Mit tonies anmelden",
+        "description": "Verwende das Konto von my.tonies.com. Home Assistant speichert das Passwort und meldet sich damit nur bei login.tonies.com an.",
+        "data": {
+          "username": "E-Mail-Adresse",
+          "password": "Passwort"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Erneut anmelden",
+        "description": "Die Anmeldung für {username} wurde abgelehnt. Gib das aktuelle Passwort ein.",
+        "data": {
+          "password": "Passwort"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "E-Mail-Adresse oder Passwort stimmt nicht.",
+      "cannot_connect": "Die Tonie-Cloud ist nicht erreichbar.",
+      "unknown": "Unerwarteter Fehler. Details stehen im Protokoll."
+    },
+    "abort": {
+      "already_configured": "Dieses Konto ist schon eingerichtet.",
+      "reauth_successful": "Die Anmeldung funktioniert wieder.",
+      "unique_id_mismatch": "Das ist ein anderes tonies-Konto."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Aktualisierung",
+        "data": {
+          "scan_interval": "Abfrage alle"
+        }
+      },
+      "tracker": {
+        "title": "Wachzeit: {box}",
+        "description": "Eine Toniebox der ersten Generation ist nur im WLAN, solange sie wach ist. Wähle den Gerätetracker der Box, zum Beispiel aus FRITZ!Box Tools, um ihre Wachzeit zu erfassen. MAC-Adresse der Box: {mac}. Ohne Auswahl sucht die Integration selbst.",
+        "data": {
+          "tracker": "Gerätetracker"
+        }
+      }
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "awake": {
+        "name": "Wach"
+      },
+      "settings_pending": {
+        "name": "Einstellungen ausstehend"
+      },
+      "converting": {
+        "name": "Wird umgewandelt"
+      },
+      "conversion_problem": {
+        "name": "Umwandlung"
+      }
+    },
+    "sensor": {
+      "awake_today": {
+        "name": "Wachzeit heute"
+      },
+      "starts_today": {
+        "name": "Starts heute"
+      },
+      "last_awake": {
+        "name": "Zuletzt wach"
+      },
+      "firmware": {
+        "name": "Firmware"
+      },
+      "registered": {
+        "name": "Eingerichtet am"
+      },
+      "content": {
+        "name": "Inhalt"
+      },
+      "free": {
+        "name": "Freie Zeit"
+      },
+      "chapters": {
+        "name": "Kapitel"
+      },
+      "last_change": {
+        "name": "Letzte Änderung"
+      },
+      "collection": {
+        "name": "Sammlung"
+      },
+      "collection_time": {
+        "name": "Spielzeit der Sammlung"
+      },
+      "creative_tonies": {
+        "name": "Kreativ-Tonies"
+      },
+      "notifications": {
+        "name": "Mitteilungen"
+      }
+    },
+    "select": {
+      "max_volume": {
+        "name": "Maximale Lautstärke"
+      },
+      "max_headphone_volume": {
+        "name": "Maximale Kopfhörerlautstärke"
+      },
+      "led": {
+        "name": "LED",
+        "state": {
+          "on": "An",
+          "dimmed": "Gedimmt",
+          "off": "Aus"
+        }
+      },
+      "tap_direction": {
+        "name": "Klaps für nächstes Kapitel",
+        "state": {
+          "left": "Von links",
+          "right": "Von rechts"
+        }
+      },
+      "night_volume": {
+        "name": "Zeitplan: Lautstärke nachts"
+      },
+      "day_volume": {
+        "name": "Zeitplan: Lautstärke tagsüber"
+      },
+      "night_led": {
+        "name": "Zeitplan: LED nachts",
+        "state": {
+          "on": "An",
+          "dimmed": "Gedimmt",
+          "off": "Aus",
+          "unchanged": "Nicht ändern"
+        }
+      },
+      "day_led": {
+        "name": "Zeitplan: LED tagsüber",
+        "state": {
+          "on": "An",
+          "dimmed": "Gedimmt",
+          "off": "Aus",
+          "unchanged": "Nicht ändern"
+        }
+      }
+    },
+    "switch": {
+      "tap_and_tilt": {
+        "name": "Klapsen und Kippen"
+      },
+      "schedule": {
+        "name": "Zeitplan"
+      },
+      "schedule_headphones": {
+        "name": "Zeitplan: auch Kopfhörer"
+      },
+      "live": {
+        "name": "Neues nach vorn"
+      },
+      "private": {
+        "name": "Nur eigene Boxen"
+      }
+    },
+    "text": {
+      "name": {
+        "name": "Name"
+      }
+    },
+    "time": {
+      "night_start": {
+        "name": "Zeitplan: Nacht ab"
+      },
+      "day_start": {
+        "name": "Zeitplan: Tag ab"
+      }
+    },
+    "button": {
+      "shuffle": {
+        "name": "Kapitel mischen"
+      },
+      "clear": {
+        "name": "Alle Kapitel löschen"
+      },
+      "refresh": {
+        "name": "Jetzt aktualisieren"
+      }
+    },
+    "event": {
+      "collection_change": {
+        "name": "Änderung der Sammlung",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "added": "Neuer Tonie",
+              "removed": "Tonie entfernt"
+            }
+          }
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "login_failed": {
+      "message": "Die Anmeldung bei tonies wurde abgelehnt. Bitte melde dich neu an."
+    },
+    "cloud_error": {
+      "message": "Die Tonie-Cloud hat die Änderung nicht angenommen: {error}"
+    },
+    "not_allowed": {
+      "message": "Dein tonies-Konto darf das in diesem Haushalt nicht."
+    },
+    "gone": {
+      "message": "Dieser Tonie ist nicht mehr im Konto."
+    },
+    "too_many": {
+      "message": "Zu viele Änderungen hintereinander. Bitte warte einen Moment."
+    },
+    "no_creative": {
+      "message": "Bitte wähle einen Kreativ-Tonie."
+    },
+    "no_chapter": {
+      "message": "Das Kapitel „{chapter}“ gibt es nicht oder mehrfach."
+    },
+    "full": {
+      "message": "Der Kreativ-Tonie ist voll."
+    },
+    "empty": {
+      "message": "Die Datei ist leer."
+    },
+    "too_large": {
+      "message": "Die Datei ist zu groß."
+    },
+    "format": {
+      "message": "Diese Datei lässt sich nicht als Ton lesen."
+    },
+    "not_found": {
+      "message": "Die Datei oder der Ordner wurde nicht gefunden."
+    },
+    "folder_empty": {
+      "message": "In diesem Ordner liegen keine Audiodateien."
+    },
+    "path": {
+      "message": "Home Assistant darf diesen Ordner nicht lesen. Trage ihn unter allowlist_external_dirs ein."
+    },
+    "address": {
+      "message": "Diese Adresse beginnt nicht mit http oder https."
+    },
+    "download": {
+      "message": "Der Download hat nicht geklappt: {error}"
+    },
+    "feed": {
+      "message": "Der Podcast enthält keine passende Folge."
+    }
+  },
+  "services": {
+    "add_audio": {
+      "name": "Ton hinzufügen",
+      "description": "Legt eine Datei, eine Adresse, Sprachausgabe oder etwas aus dem Medienbrowser auf einen Kreativ-Tonie.",
+      "fields": {
+        "device_id": {
+          "name": "Kreativ-Tonie",
+          "description": "Der Kreativ-Tonie."
+        },
+        "media": {
+          "name": "Medium",
+          "description": "Aus dem Medienbrowser, auch Sprachausgabe."
+        },
+        "url": {
+          "name": "Adresse",
+          "description": "Direkte Adresse einer Audiodatei."
+        },
+        "path": {
+          "name": "Dateipfad",
+          "description": "Pfad auf dem Home-Assistant-Rechner."
+        },
+        "title": {
+          "name": "Titel",
+          "description": "Name des Kapitels."
+        },
+        "position": {
+          "name": "Position",
+          "description": "Automatisch richtet sich nach „Neues nach vorn“."
+        },
+        "replace": {
+          "name": "Alles ersetzen",
+          "description": "Löscht die bisherigen Kapitel."
+        }
+      }
+    },
+    "load_podcast": {
+      "name": "Podcast laden",
+      "description": "Lädt Folgen eines Podcasts auf einen Kreativ-Tonie. Sind sie schon drauf, passiert nichts.",
+      "fields": {
+        "device_id": {
+          "name": "Kreativ-Tonie",
+          "description": "Der Kreativ-Tonie."
+        },
+        "feed_url": {
+          "name": "RSS-Adresse",
+          "description": "Adresse des Podcast-Feeds."
+        },
+        "episodes": {
+          "name": "Folgen",
+          "description": "Höchstzahl der Folgen."
+        },
+        "order": {
+          "name": "Auswahl",
+          "description": "Welche Folgen geladen werden."
+        },
+        "max_minutes": {
+          "name": "Höchstdauer",
+          "description": "Zusammen höchstens so viele Minuten."
+        },
+        "replace": {
+          "name": "Alles ersetzen",
+          "description": "Löscht die bisherigen Kapitel."
+        }
+      }
+    },
+    "load_folder": {
+      "name": "Ordner laden",
+      "description": "Lädt Audiodateien eines Medienordners auf einen Kreativ-Tonie.",
+      "fields": {
+        "device_id": {
+          "name": "Kreativ-Tonie",
+          "description": "Der Kreativ-Tonie."
+        },
+        "folder": {
+          "name": "Ordner",
+          "description": "Kennung des Medienordners."
+        },
+        "count": {
+          "name": "Dateien",
+          "description": "Höchstzahl der Dateien."
+        },
+        "order": {
+          "name": "Reihenfolge",
+          "description": "Welche Dateien zuerst kommen."
+        },
+        "replace": {
+          "name": "Alles ersetzen",
+          "description": "Löscht die bisherigen Kapitel."
+        }
+      }
+    },
+    "remove_chapter": {
+      "name": "Kapitel löschen",
+      "description": "Löscht ein Kapitel.",
+      "fields": {
+        "device_id": {
+          "name": "Kreativ-Tonie",
+          "description": "Der Kreativ-Tonie."
+        },
+        "chapter": {
+          "name": "Kapitel",
+          "description": "Titel, Nummer ab 1 oder ID."
+        }
+      }
+    },
+    "rename_chapter": {
+      "name": "Kapitel umbenennen",
+      "description": "Gibt einem Kapitel einen neuen Namen.",
+      "fields": {
+        "device_id": {
+          "name": "Kreativ-Tonie",
+          "description": "Der Kreativ-Tonie."
+        },
+        "chapter": {
+          "name": "Kapitel",
+          "description": "Titel, Nummer ab 1 oder ID."
+        },
+        "title": {
+          "name": "Titel",
+          "description": "Neuer Name."
+        }
+      }
+    },
+    "move_chapter": {
+      "name": "Kapitel verschieben",
+      "description": "Setzt ein Kapitel an eine andere Stelle.",
+      "fields": {
+        "device_id": {
+          "name": "Kreativ-Tonie",
+          "description": "Der Kreativ-Tonie."
+        },
+        "chapter": {
+          "name": "Kapitel",
+          "description": "Titel, Nummer ab 1 oder ID."
+        },
+        "position": {
+          "name": "Neue Stelle",
+          "description": "1 ist ganz vorn."
+        }
+      }
+    },
+    "sort_chapters": {
+      "name": "Kapitel sortieren",
+      "description": "Sortiert oder mischt die Kapitel.",
+      "fields": {
+        "device_id": {
+          "name": "Kreativ-Tonie",
+          "description": "Der Kreativ-Tonie."
+        },
+        "order": {
+          "name": "Reihenfolge",
+          "description": "Wonach sortiert wird."
+        }
+      }
+    },
+    "edit_chapters": {
+      "name": "Kapitel bearbeiten",
+      "description": "Ordnet, benennt und löscht mehrere Kapitel in einem Schritt. Nicht genannte Kapitel bleiben.",
+      "fields": {
+        "device_id": {
+          "name": "Kreativ-Tonie",
+          "description": "Der Kreativ-Tonie."
+        },
+        "order": {
+          "name": "Reihenfolge",
+          "description": "Liste der Kapitel-IDs."
+        },
+        "titles": {
+          "name": "Titel",
+          "description": "Neue Namen nach Kapitel-ID."
+        },
+        "remove": {
+          "name": "Löschen",
+          "description": "Liste der Kapitel-IDs."
+        }
+      }
+    },
+    "clear": {
+      "name": "Kreativ-Tonie leeren",
+      "description": "Löscht alle Kapitel. Das lässt sich nicht rückgängig machen.",
+      "fields": {
+        "device_id": {
+          "name": "Kreativ-Tonie",
+          "description": "Der Kreativ-Tonie."
+        }
+      }
+    },
+    "set_lock": {
+      "name": "Tonie sperren",
+      "description": "Gesperrte Tonies bleiben in deinem Haushalt, auch wenn sie auf einer fremden Box stehen.",
+      "fields": {
+        "tonie_id": {
+          "name": "Tonie-ID",
+          "description": "Steht in der Antwort von „Sammlung abrufen“."
+        },
+        "locked": {
+          "name": "Gesperrt",
+          "description": "An sperrt, aus gibt frei."
+        }
+      }
+    },
+    "remove_tune": {
+      "name": "Tune entfernen",
+      "description": "Entfernt einen Tune. Der ursprüngliche Inhalt ist wieder da.",
+      "fields": {
+        "tonie_id": {
+          "name": "Tonie-ID",
+          "description": "Steht in der Antwort von „Sammlung abrufen“."
+        }
+      }
+    },
+    "read_messages": {
+      "name": "Mitteilungen als gelesen markieren",
+      "description": "Markiert alle Mitteilungen als gelesen."
+    },
+    "refresh": {
+      "name": "Aktualisieren",
+      "description": "Liest alles neu, auch die Sammlung."
+    },
+    "get_collection": {
+      "name": "Sammlung abrufen",
+      "description": "Liefert alle Tonies mit Kapiteln als Antwort.",
+      "fields": {
+        "search": {
+          "name": "Suche",
+          "description": "Teil des Titels oder der Serie."
+        }
+      }
+    }
+  },
+  "selector": {
+    "position": {
+      "options": {
+        "auto": "Automatisch",
+        "start": "Am Anfang",
+        "end": "Am Ende"
+      }
+    },
+    "podcast_order": {
+      "options": {
+        "newest": "Neueste zuerst",
+        "oldest": "Älteste zuerst",
+        "random": "Zufällig"
+      }
+    },
+    "folder_order": {
+      "options": {
+        "name": "Nach Name",
+        "reverse": "Nach Name, rückwärts",
+        "random": "Zufällig"
+      }
+    },
+    "chapter_order": {
+      "options": {
+        "title": "Titel",
+        "duration": "Dauer",
+        "reverse": "Umkehren",
+        "random": "Mischen"
+      }
+    }
+  }
+}

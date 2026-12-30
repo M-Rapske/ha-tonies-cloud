@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 256" width="880" height="256">
+<g>
+  <defs><radialGradient id="hub" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#FFB98F"/><stop offset="1" stop-color="#D9541E"/></radialGradient></defs>
+  <circle cx="58" cy="70" r="54" fill="#7BD6FF" opacity=".22"/><circle cx="198" cy="70" r="54" fill="#4BE5CA" opacity=".18"/><circle cx="128" cy="182" r="70" fill="#FFB871" opacity=".2"/>
+  <rect x="58" y="112" width="140" height="120" rx="30" fill="url(#hub)" stroke="#FFFFFF" stroke-width="6"/>
+  <circle cx="128" cy="180" r="28" fill="#FFFFFF"/><circle cx="128" cy="180" r="11" fill="#D9541E"/>
+  <path d="M98 114c0-26 11-42 30-42s30 16 30 42z" fill="#1E88E5" stroke="#FFFFFF" stroke-width="5" stroke-linejoin="round"/><circle cx="128" cy="50" r="27" fill="#1E88E5" stroke="#FFFFFF" stroke-width="5"/>
+  <g fill="#26C6A8"><path d="M196 52v34a10 10 0 1 1-6-9V44l26-7v31a10 10 0 1 1-6-9V48z"/></g><g fill="none" stroke="#1E88E5" stroke-width="7" stroke-linecap="round"><path d="M56 86a26 26 0 0 1 0-34M38 100a48 48 0 0 1 0-62"/></g>
+</g>
+<text x="276" y="138" font-family="Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="92" font-weight="700" fill="#FFFFFF" letter-spacing="-1.5">Tonies <tspan fill="#FFB98F">Cloud</tspan></text>
+<text x="280" y="194" textLength="555" lengthAdjust="spacingAndGlyphs" font-family="Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="27" font-weight="600" fill="#FFFFFF" opacity=".7" letter-spacing="1">INTEGRATION FÜR HOME ASSISTANT</text>
+</svg>

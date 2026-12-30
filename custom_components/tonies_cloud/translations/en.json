@@ -1,0 +1,520 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Log in to tonies",
+        "description": "Use your my.tonies.com account. Home Assistant stores the password and only uses it to log in at login.tonies.com.",
+        "data": {
+          "username": "Email address",
+          "password": "Password"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Log in again",
+        "description": "The login for {username} was rejected. Enter the current password.",
+        "data": {
+          "password": "Password"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Email address or password is wrong.",
+      "cannot_connect": "The tonies cloud cannot be reached.",
+      "unknown": "Unexpected error. See the log for details."
+    },
+    "abort": {
+      "already_configured": "This account is already set up.",
+      "reauth_successful": "The login works again.",
+      "unique_id_mismatch": "This is a different tonies account."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Updates",
+        "data": {
+          "scan_interval": "Update every"
+        }
+      },
+      "tracker": {
+        "title": "Time awake: {box}",
+        "description": "A first generation Toniebox is only on the WLAN while it is awake. Choose the device tracker of the box, for example from FRITZ!Box Tools, to record how long it is awake. MAC address of the box: {mac}. Without a choice the integration searches by itself.",
+        "data": {
+          "tracker": "Device tracker"
+        }
+      }
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "awake": {
+        "name": "Awake"
+      },
+      "settings_pending": {
+        "name": "Settings pending"
+      },
+      "converting": {
+        "name": "Converting"
+      },
+      "conversion_problem": {
+        "name": "Conversion"
+      }
+    },
+    "sensor": {
+      "awake_today": {
+        "name": "Awake today"
+      },
+      "starts_today": {
+        "name": "Starts today"
+      },
+      "last_awake": {
+        "name": "Last awake"
+      },
+      "firmware": {
+        "name": "Firmware"
+      },
+      "registered": {
+        "name": "Set up on"
+      },
+      "content": {
+        "name": "Content"
+      },
+      "free": {
+        "name": "Free time"
+      },
+      "chapters": {
+        "name": "Chapters"
+      },
+      "last_change": {
+        "name": "Last change"
+      },
+      "collection": {
+        "name": "Collection"
+      },
+      "collection_time": {
+        "name": "Collection playing time"
+      },
+      "creative_tonies": {
+        "name": "Creative Tonies"
+      },
+      "notifications": {
+        "name": "Messages"
+      }
+    },
+    "select": {
+      "max_volume": {
+        "name": "Maximum volume"
+      },
+      "max_headphone_volume": {
+        "name": "Maximum headphone volume"
+      },
+      "led": {
+        "name": "LED",
+        "state": {
+          "on": "On",
+          "dimmed": "Dimmed",
+          "off": "Off"
+        }
+      },
+      "tap_direction": {
+        "name": "Tap for next chapter",
+        "state": {
+          "left": "From the left",
+          "right": "From the right"
+        }
+      },
+      "night_volume": {
+        "name": "Schedule: night volume"
+      },
+      "day_volume": {
+        "name": "Schedule: day volume"
+      },
+      "night_led": {
+        "name": "Schedule: night LED",
+        "state": {
+          "on": "On",
+          "dimmed": "Dimmed",
+          "off": "Off",
+          "unchanged": "Do not change"
+        }
+      },
+      "day_led": {
+        "name": "Schedule: day LED",
+        "state": {
+          "on": "On",
+          "dimmed": "Dimmed",
+          "off": "Off",
+          "unchanged": "Do not change"
+        }
+      }
+    },
+    "switch": {
+      "tap_and_tilt": {
+        "name": "Tap and tilt"
+      },
+      "schedule": {
+        "name": "Schedule"
+      },
+      "schedule_headphones": {
+        "name": "Schedule: headphones too"
+      },
+      "live": {
+        "name": "New content first"
+      },
+      "private": {
+        "name": "Own boxes only"
+      }
+    },
+    "text": {
+      "name": {
+        "name": "Name"
+      }
+    },
+    "time": {
+      "night_start": {
+        "name": "Schedule: night from"
+      },
+      "day_start": {
+        "name": "Schedule: day from"
+      }
+    },
+    "button": {
+      "shuffle": {
+        "name": "Shuffle chapters"
+      },
+      "clear": {
+        "name": "Delete all chapters"
+      },
+      "refresh": {
+        "name": "Update now"
+      }
+    },
+    "event": {
+      "collection_change": {
+        "name": "Collection change",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "added": "New Tonie",
+              "removed": "Tonie removed"
+            }
+          }
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "login_failed": {
+      "message": "The login to tonies was rejected. Please log in again."
+    },
+    "cloud_error": {
+      "message": "The tonies cloud did not accept the change: {error}"
+    },
+    "not_allowed": {
+      "message": "Your tonies account may not do this in this household."
+    },
+    "gone": {
+      "message": "This Tonie is no longer in the account."
+    },
+    "too_many": {
+      "message": "Too many changes in a row. Please wait a moment."
+    },
+    "no_creative": {
+      "message": "Please choose a Creative Tonie."
+    },
+    "no_chapter": {
+      "message": "The chapter \"{chapter}\" does not exist or exists more than once."
+    },
+    "full": {
+      "message": "The Creative Tonie is full."
+    },
+    "empty": {
+      "message": "The file is empty."
+    },
+    "too_large": {
+      "message": "The file is too large."
+    },
+    "format": {
+      "message": "This file cannot be read as audio."
+    },
+    "not_found": {
+      "message": "The file or folder was not found."
+    },
+    "folder_empty": {
+      "message": "There are no audio files in this folder."
+    },
+    "path": {
+      "message": "Home Assistant may not read this folder. Add it to allowlist_external_dirs."
+    },
+    "address": {
+      "message": "This address does not start with http or https."
+    },
+    "download": {
+      "message": "The download failed: {error}"
+    },
+    "feed": {
+      "message": "The podcast has no suitable episode."
+    }
+  },
+  "services": {
+    "add_audio": {
+      "name": "Add audio",
+      "description": "Puts a file, an address, speech or something from the media browser on a Creative Tonie.",
+      "fields": {
+        "device_id": {
+          "name": "Creative Tonie",
+          "description": "The Creative Tonie."
+        },
+        "media": {
+          "name": "Media",
+          "description": "From the media browser, speech included."
+        },
+        "url": {
+          "name": "Address",
+          "description": "Direct address of an audio file."
+        },
+        "path": {
+          "name": "File path",
+          "description": "Path on the Home Assistant machine."
+        },
+        "title": {
+          "name": "Title",
+          "description": "Name of the chapter."
+        },
+        "position": {
+          "name": "Position",
+          "description": "Automatic follows \"New content first\"."
+        },
+        "replace": {
+          "name": "Replace everything",
+          "description": "Deletes the current chapters."
+        }
+      }
+    },
+    "load_podcast": {
+      "name": "Load podcast",
+      "description": "Puts podcast episodes on a Creative Tonie. Nothing happens if they are already there.",
+      "fields": {
+        "device_id": {
+          "name": "Creative Tonie",
+          "description": "The Creative Tonie."
+        },
+        "feed_url": {
+          "name": "RSS address",
+          "description": "Address of the podcast feed."
+        },
+        "episodes": {
+          "name": "Episodes",
+          "description": "Maximum number of episodes."
+        },
+        "order": {
+          "name": "Selection",
+          "description": "Which episodes to load."
+        },
+        "max_minutes": {
+          "name": "Maximum length",
+          "description": "At most this many minutes in total."
+        },
+        "replace": {
+          "name": "Replace everything",
+          "description": "Deletes the current chapters."
+        }
+      }
+    },
+    "load_folder": {
+      "name": "Load folder",
+      "description": "Puts audio files of a media folder on a Creative Tonie.",
+      "fields": {
+        "device_id": {
+          "name": "Creative Tonie",
+          "description": "The Creative Tonie."
+        },
+        "folder": {
+          "name": "Folder",
+          "description": "Id of the media folder."
+        },
+        "count": {
+          "name": "Files",
+          "description": "Maximum number of files."
+        },
+        "order": {
+          "name": "Order",
+          "description": "Which files come first."
+        },
+        "replace": {
+          "name": "Replace everything",
+          "description": "Deletes the current chapters."
+        }
+      }
+    },
+    "remove_chapter": {
+      "name": "Delete chapter",
+      "description": "Deletes a chapter.",
+      "fields": {
+        "device_id": {
+          "name": "Creative Tonie",
+          "description": "The Creative Tonie."
+        },
+        "chapter": {
+          "name": "Chapter",
+          "description": "Title, number from 1 or id."
+        }
+      }
+    },
+    "rename_chapter": {
+      "name": "Rename chapter",
+      "description": "Gives a chapter a new name.",
+      "fields": {
+        "device_id": {
+          "name": "Creative Tonie",
+          "description": "The Creative Tonie."
+        },
+        "chapter": {
+          "name": "Chapter",
+          "description": "Title, number from 1 or id."
+        },
+        "title": {
+          "name": "Title",
+          "description": "New name."
+        }
+      }
+    },
+    "move_chapter": {
+      "name": "Move chapter",
+      "description": "Moves a chapter to another place.",
+      "fields": {
+        "device_id": {
+          "name": "Creative Tonie",
+          "description": "The Creative Tonie."
+        },
+        "chapter": {
+          "name": "Chapter",
+          "description": "Title, number from 1 or id."
+        },
+        "position": {
+          "name": "New place",
+          "description": "1 is the first place."
+        }
+      }
+    },
+    "sort_chapters": {
+      "name": "Sort chapters",
+      "description": "Sorts or shuffles the chapters.",
+      "fields": {
+        "device_id": {
+          "name": "Creative Tonie",
+          "description": "The Creative Tonie."
+        },
+        "order": {
+          "name": "Order",
+          "description": "How to sort."
+        }
+      }
+    },
+    "edit_chapters": {
+      "name": "Edit chapters",
+      "description": "Orders, renames and deletes several chapters in one step. Chapters that are not mentioned stay.",
+      "fields": {
+        "device_id": {
+          "name": "Creative Tonie",
+          "description": "The Creative Tonie."
+        },
+        "order": {
+          "name": "Order",
+          "description": "List of chapter ids."
+        },
+        "titles": {
+          "name": "Titles",
+          "description": "New names by chapter id."
+        },
+        "remove": {
+          "name": "Delete",
+          "description": "List of chapter ids."
+        }
+      }
+    },
+    "clear": {
+      "name": "Empty Creative Tonie",
+      "description": "Deletes all chapters. This cannot be undone.",
+      "fields": {
+        "device_id": {
+          "name": "Creative Tonie",
+          "description": "The Creative Tonie."
+        }
+      }
+    },
+    "set_lock": {
+      "name": "Lock Tonie",
+      "description": "Locked Tonies stay in your household even if they are placed on another box.",
+      "fields": {
+        "tonie_id": {
+          "name": "Tonie id",
+          "description": "Part of the answer of \"Get collection\"."
+        },
+        "locked": {
+          "name": "Locked",
+          "description": "On locks, off unlocks."
+        }
+      }
+    },
+    "remove_tune": {
+      "name": "Remove Tune",
+      "description": "Removes a Tune. The original content comes back.",
+      "fields": {
+        "tonie_id": {
+          "name": "Tonie id",
+          "description": "Part of the answer of \"Get collection\"."
+        }
+      }
+    },
+    "read_messages": {
+      "name": "Mark messages as read",
+      "description": "Marks all messages as read."
+    },
+    "refresh": {
+      "name": "Refresh",
+      "description": "Reads everything again, the collection too."
+    },
+    "get_collection": {
+      "name": "Get collection",
+      "description": "Returns all Tonies with their chapters.",
+      "fields": {
+        "search": {
+          "name": "Search",
+          "description": "Part of the title or series."
+        }
+      }
+    }
+  },
+  "selector": {
+    "position": {
+      "options": {
+        "auto": "Automatic",
+        "start": "At the beginning",
+        "end": "At the end"
+      }
+    },
+    "podcast_order": {
+      "options": {
+        "newest": "Newest first",
+        "oldest": "Oldest first",
+        "random": "Random"
+      }
+    },
+    "folder_order": {
+      "options": {
+        "name": "By name",
+        "reverse": "By name, reversed",
+        "random": "Random"
+      }
+    },
+    "chapter_order": {
+      "options": {
+        "title": "Title",
+        "duration": "Length",
+        "reverse": "Reverse",
+        "random": "Shuffle"
+      }
+    }
+  }
+}

@@ -1,0 +1,98 @@
+from unittest.mock import patch
+
+import pytest
+from homeassistant import config_entries
+from homeassistant.exceptions import ServiceValidationError
+from homeassistant.helpers import device_registry as dr
+from pytest_homeassistant_custom_component.common import MockConfigEntry
+
+from custom_components.tonies_cloud.const import DOMAIN
+
+from .cloud import Cloud
+
+DATA = {"username": "someone@example.com", "password": "pw"}
+
+
+@pytest.fixture
+def cloud():
+    fake = Cloud()
+    with (
+        patch("custom_components.tonies_cloud.async_get_clientsession", return_value=fake),
+        patch("custom_components.tonies_cloud.config_flow.async_get_clientsession", return_value=fake),
+    ):
+        yield fake
+
+
+@pytest.fixture
+async def entry(hass, cloud):
+    result = MockConfigEntry(domain=DOMAIN, data=DATA, unique_id="u1")
+    result.add_to_hass(hass)
+    hass.states.async_set("device_tracker.box", "home", {"mac": "90:9A:77:15:54:EC"})
+    assert await hass.config_entries.async_setup(result.entry_id)
+    await hass.async_block_till_done()
+    return result
+
+
+async def test_flow(hass, cloud):
+    result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": config_entries.SOURCE_USER})
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], {**DATA, "password": "bad"})
+    assert result["errors"] == {"base": "invalid_auth"}
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], DATA)
+    assert result["type"] == "create_entry"
+    await hass.async_block_till_done()
+    assert result["result"].state is config_entries.ConfigEntryState.LOADED
+
+
+async def test_box(hass, cloud, entry):
+    assert hass.states.get("binary_sensor.rote_box_awake").state == "on"
+    assert hass.states.get("select.rote_box_maximum_volume").state == "50"
+    await hass.services.async_call(
+        "select", "select_option", {"entity_id": "select.rote_box_maximum_volume", "option": "25"}, blocking=True
+    )
+    assert cloud.boxes[0]["maxVolume"] == 25
+    assert hass.states.get("binary_sensor.rote_box_settings_pending").state == "on"
+    assert hass.states.get("sensor.zuhause_collection").state == "130"
+
+
+async def test_chapters(hass, cloud, entry, tmp_path):
+    device = next(
+        d for d in dr.async_entries_for_config_entry(dr.async_get(hass), entry.entry_id)
+        if (DOMAIN, "creative_C1") in d.identifiers
+    )
+
+    async def call(name, **data):
+        await hass.services.async_call(DOMAIN, name, {"device_id": device.id, **data}, blocking=True)
+        await hass.async_block_till_done()
+        return [c["title"] for c in cloud.creative["C1"]["chapters"]]
+
+    assert await call("sort_chapters", order="title") == ["Teil 1", "Teil 2", "Teil 10"]
+    assert await call("edit_chapters", order=["a"], titles={"b": "Neu"}, remove=["c"]) == ["Teil 10", "Neu"]
+    with pytest.raises(ServiceValidationError):
+        await call("remove_chapter", chapter="99")
+    (tmp_path / "a.mp3").write_bytes(b"x")
+    hass.config.allowlist_external_dirs = {str(tmp_path)}
+    assert await call("add_audio", path=str(tmp_path / "a.mp3"), title="Lied") == ["Teil 10", "Neu", "Lied"]
+
+
+async def test_card_and_upload(hass, cloud, entry, hass_client, hass_ws_client):
+    ws = await hass_ws_client(hass)
+    await ws.send_json_auto_id({"type": "tonies_cloud/subscribe"})
+    assert (await ws.receive_json())["success"]
+    event = (await ws.receive_json())["event"]
+    assert event["data"]["boxes"][0]["entities"]["max_volume"] == "select.rote_box_maximum_volume"
+    assert len(event["collection"]) == 130
+    client = await hass_client()
+    assert (await client.get("/tonies_cloud/tonies-cloud-cards.js")).status == 200
+    from aiohttp import FormData
+
+    form = FormData()
+    form.add_field("title", "Aufnahme")
+    form.add_field("file", b"x", filename="a.mp3")
+    assert (await client.post("/api/tonies_cloud/upload/C1", data=form)).status == 200
+    assert cloud.creative["C1"]["chapters"][-1]["title"] == "Aufnahme"
+
+
+async def test_unload(hass, cloud, entry):
+    assert await hass.config_entries.async_unload(entry.entry_id)
+    await hass.async_block_till_done()
+    assert hass.states.get("select.rote_box_maximum_volume").state == "unavailable"

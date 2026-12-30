@@ -1,0 +1,155 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="images/dark_logo.png">
+    <img src="images/logo.png" alt="Tonies Cloud" width="440">
+  </picture>
+</p>
+
+<p align="center">
+  <a href="https://hacs.xyz"><img src="https://img.shields.io/badge/HACS-Custom-41BDF5.svg" alt="HACS"></a>
+  <a href="https://github.com/M-Rapske/ha-tonies-cloud/releases"><img src="https://img.shields.io/github/v/release/M-Rapske/ha-tonies-cloud" alt="Release"></a>
+  <a href="https://github.com/M-Rapske/ha-tonies-cloud/actions/workflows/validate.yml"><img src="https://github.com/M-Rapske/ha-tonies-cloud/actions/workflows/validate.yml/badge.svg" alt="Validate"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-yellow.svg" alt="MIT"></a>
+</p>
+
+**Deutsch** · [English](https://github.com/M-Rapske/ha-tonies-cloud/blob/main/README.md)
+
+# Tonies Cloud
+
+Tonieboxen, Kreativ-Tonies und die ganze Sammlung in Home Assistant, mit vier fertigen Karten. Die Integration nutzt dein Konto von my.tonies.com. An der Box änderst du nichts.
+
+> Inoffizielles Community-Projekt. Nicht mit der tonies GmbH verbunden und nicht von ihr unterstützt. Die Schnittstelle ist nicht für Dritte freigegeben und kann sich jederzeit ändern.
+
+![Übersicht](images/de/uebersicht.png)
+
+![Kreativ-Tonie](images/de/kreativ-tonie.png)
+
+![Sammlung](images/de/sammlung.png)
+
+![Analyse](images/de/analyse.png)
+
+Alle Bilder zeigen erfundene Beispieldaten.
+
+## Installation über HACS
+
+[![HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=M-Rapske&repository=ha-tonies-cloud&category=integration)
+
+1. **HACS → ⋮ → Benutzerdefinierte Repositories** öffnen.
+2. `https://github.com/M-Rapske/ha-tonies-cloud` mit Typ **Integration** hinzufügen.
+3. **Tonies Cloud** herunterladen und Home Assistant neu starten.
+
+Ohne HACS: `custom_components/tonies_cloud` nach `/config/custom_components/` kopieren und neu starten.
+
+### Einrichten
+
+[![Setup](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=tonies_cloud)
+
+1. **Einstellungen → Geräte & Dienste → Integration hinzufügen → Tonies Cloud**.
+2. Mit E-Mail-Adresse und Passwort von my.tonies.com anmelden.
+3. Die Karten sind sofort dabei. Eine Ressource musst du nicht eintragen. Lade nach der Installation die Seite einmal neu.
+
+## Voraussetzungen
+
+- Home Assistant 2026.8 oder neuer
+- Für die Wachzeit: ein Gerätetracker für die Box, zum Beispiel aus FRITZ!Box Tools, UniFi oder Nmap
+
+## Funktionen
+
+**Toniebox** (erste Generation)
+
+- Höchste Lautstärke für Lautsprecher und Kopfhörer, LED, Klapsen und Kippen, Klapsrichtung, Name
+- **Nachtruhe:** eigener Zeitplan für Lautstärke und LED. Nach einem Ausfall holt er den Wechsel nach. Was du von Hand änderst, bleibt bis zum nächsten Wechsel.
+- **Wachzeit:** Minuten und Starts pro Tag, zuletzt wach
+- Hinweis, solange die Box neue Einstellungen noch nicht abgeholt hat
+
+**Kreativ-Tonies**
+
+- Dateien hochladen, auch mehrere auf einmal, oder direkt in der Karte aufnehmen
+- Kapitel ordnen, umbenennen, löschen, sortieren und mischen
+- Podcasts, Ordner aus der Mediathek und Sprachausgabe per Aktion
+- Andere Formate wandelt FFmpeg vorher in MP3 um
+
+**Sammlung**
+
+- Alle Tonies mit Bild, Serie, Kapiteln und Spielzeit, dazu Suche und Zufallswahl
+- Ereignis, wenn ein Tonie dazukommt oder verschwindet
+- Tonies im Haushalt sperren, Tunes entfernen
+
+### Was mit einer Box der ersten Generation nicht geht
+
+Die Cloud verrät bei diesen Boxen nicht, welcher Tonie gerade steht, was läuft und wie voll der Akku ist. Fernsteuern lässt sich die Wiedergabe auch nicht. Dafür braucht es eine Toniebox 2 oder [TeddyCloud](https://github.com/toniebox-reverse-engineering/teddycloud). Eine Toniebox 2 erscheint in dieser Integration nur mit den Grundeinstellungen und ist nicht getestet.
+
+## Karten
+
+| Karte | Inhalt |
+|---|---|
+| `custom:tonies-cloud-card` | Übersicht, Sammlung und Analyse |
+| `custom:tonies-box-card` | Eine oder alle Boxen |
+| `custom:tonies-creative-card` | Ein Kreativ-Tonie |
+| `custom:tonies-collection-card` | Sammlung |
+
+```yaml
+type: custom:tonies-cloud-card
+```
+
+| Option | Standard | Bedeutung |
+|---|---|---|
+| `title` | – | Überschrift |
+| `view` | `overview` | Startansicht der großen Karte: `overview`, `collection` oder `analysis` |
+| `box` | alle | Geräte-ID der Box, nur `tonies-box-card` |
+| `tonie` | erster | Geräte-ID des Kreativ-Tonies, nur `tonies-creative-card` |
+
+Alles lässt sich im visuellen Editor einstellen.
+
+## Aktionen
+
+| Aktion | Zweck |
+|---|---|
+| `add_audio` | Datei, Adresse, Medium oder Sprachausgabe auflegen |
+| `load_podcast` | Folgen eines Podcasts laden |
+| `load_folder` | Dateien eines Medienordners laden |
+| `edit_chapters` | Mehrere Kapitel in einem Schritt ordnen, umbenennen, löschen |
+| `remove_chapter`, `rename_chapter`, `move_chapter`, `sort_chapters`, `clear` | Einzelne Änderungen |
+| `set_lock`, `remove_tune` | Tonies der Sammlung |
+| `get_collection` | Sammlung als Antwort |
+| `read_messages`, `refresh` | Mitteilungen lesen, alles neu laden |
+
+Beispiel: Jeden Morgen die drei neuesten Folgen eines Podcasts.
+
+```yaml
+triggers:
+  - trigger: time
+    at: "05:30:00"
+actions:
+  - action: tonies_cloud.load_podcast
+    data:
+      device_id: DEINE_GERAETE_ID
+      feed_url: https://example.com/podcast.xml
+      episodes: 3
+```
+
+## Gut zu wissen
+
+- **Änderungen auf die Box holen:** Halte ein Ohr etwa 3 Sekunden gedrückt, bis ein Ton kommt. Vorher gilt die alte Einstellung. Das betrifft auch die Nachtruhe: Sie ändert den Wert in der Cloud, die Box übernimmt ihn erst beim nächsten Abgleich.
+- **Wachzeit ist nicht Spielzeit.** Gezählt wird, wie lange die Box im WLAN ist. Der Router meldet eine schlafende Box oft erst einige Minuten später ab. Steht sie auf der Ladestation, kann sie wach bleiben.
+- **Gerätetracker nicht gefunden?** Bei FRITZ!Box Tools ist er oft deaktiviert. Aktiviere die Entität und wähle sie unter **Konfigurieren** aus.
+- **Kreativ-Tonies** fassen 90 Minuten und 99 Kapitel.
+- **Aufnehmen** braucht HTTPS und die Erlaubnis für das Mikrofon.
+- **Passwort:** Home Assistant speichert es unverschlüsselt in `.storage`, wie bei vielen Integrationen. Nutze ein eigenes Passwort und verschlüssele deine Backups. Es geht nur an `login.tonies.com`. Nach einer Ablehnung versucht die Integration es nicht erneut, damit das Konto nicht gesperrt wird.
+- **Netzwerk:** Die Integration spricht mit `login.tonies.com`, `api.prod.tcs.toys` und dem Speicher, den die Cloud für Uploads nennt. Dazu kommen Podcasts und Adressen, die du selbst angibst. Bilder lädt dein Browser direkt von tonies.
+
+## Vorschau ohne Home Assistant
+
+`index.html` zeigt die Karten mit Beispieldaten (`python3 -m http.server`).
+
+## Dank
+
+Welche Felder die Cloud liefert, war dank dieser Projekte nachvollziehbar: [HA-Toniebox](https://github.com/git4sim/HA-Toniebox), [tonies-ha](https://github.com/david120378/tonies-ha) und [tonie-api](https://github.com/Wilhelmsson177/tonie-api).
+
+## Übersetzungen
+
+Deutsch, Englisch, Niederländisch, Französisch, Italienisch, Spanisch und Polnisch. Aktionen gibt es auf Deutsch und Englisch. Deutsch ist das Original, die übrigen Sprachen sind mit KI-Hilfe übersetzt. Verbesserungen sind willkommen.
+
+## Lizenz
+
+[MIT](LICENSE)

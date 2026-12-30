@@ -1,0 +1,259 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Inloggen bij tonies",
+        "description": "Gebruik je account van my.tonies.com. Home Assistant bewaart het wachtwoord en gebruikt het alleen om in te loggen bij login.tonies.com.",
+        "data": {
+          "username": "E-mailadres",
+          "password": "Wachtwoord"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Opnieuw inloggen",
+        "description": "De aanmelding voor {username} is geweigerd. Voer het huidige wachtwoord in.",
+        "data": {
+          "password": "Wachtwoord"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "E-mailadres of wachtwoord klopt niet.",
+      "cannot_connect": "De tonies-cloud is niet bereikbaar.",
+      "unknown": "Onverwachte fout. Details staan in het logboek."
+    },
+    "abort": {
+      "already_configured": "Dit account is al ingesteld.",
+      "reauth_successful": "Inloggen werkt weer.",
+      "unique_id_mismatch": "Dit is een ander tonies-account."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Bijwerken",
+        "data": {
+          "scan_interval": "Bijwerken elke"
+        }
+      },
+      "tracker": {
+        "title": "Tijd wakker: {box}",
+        "description": "Een Toniebox van de eerste generatie is alleen op de wifi zolang ze wakker is. Kies de apparaattracker van de box, bijvoorbeeld uit FRITZ!Box Tools. MAC-adres van de box: {mac}. Zonder keuze zoekt de integratie zelf.",
+        "data": {
+          "tracker": "Apparaattracker"
+        }
+      }
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "awake": {
+        "name": "Wakker"
+      },
+      "settings_pending": {
+        "name": "Instellingen in behandeling"
+      },
+      "converting": {
+        "name": "Wordt omgezet"
+      },
+      "conversion_problem": {
+        "name": "Omzetting"
+      }
+    },
+    "sensor": {
+      "awake_today": {
+        "name": "Wakker vandaag"
+      },
+      "starts_today": {
+        "name": "Starts vandaag"
+      },
+      "last_awake": {
+        "name": "Laatst wakker"
+      },
+      "firmware": {
+        "name": "Firmware"
+      },
+      "registered": {
+        "name": "Ingesteld op"
+      },
+      "content": {
+        "name": "Inhoud"
+      },
+      "free": {
+        "name": "Vrije tijd"
+      },
+      "chapters": {
+        "name": "Hoofdstukken"
+      },
+      "last_change": {
+        "name": "Laatste wijziging"
+      },
+      "collection": {
+        "name": "Verzameling"
+      },
+      "collection_time": {
+        "name": "Speeltijd verzameling"
+      },
+      "creative_tonies": {
+        "name": "Creative-Tonies"
+      },
+      "notifications": {
+        "name": "Meldingen"
+      }
+    },
+    "select": {
+      "max_volume": {
+        "name": "Maximaal volume"
+      },
+      "max_headphone_volume": {
+        "name": "Maximaal volume koptelefoon"
+      },
+      "led": {
+        "name": "Led",
+        "state": {
+          "on": "Aan",
+          "dimmed": "Gedimd",
+          "off": "Uit"
+        }
+      },
+      "tap_direction": {
+        "name": "Tik voor volgend hoofdstuk",
+        "state": {
+          "left": "Van links",
+          "right": "Van rechts"
+        }
+      },
+      "night_volume": {
+        "name": "Schema: volume 's nachts"
+      },
+      "day_volume": {
+        "name": "Schema: volume overdag"
+      },
+      "night_led": {
+        "name": "Schema: led 's nachts",
+        "state": {
+          "on": "Aan",
+          "dimmed": "Gedimd",
+          "off": "Uit",
+          "unchanged": "Niet wijzigen"
+        }
+      },
+      "day_led": {
+        "name": "Schema: led overdag",
+        "state": {
+          "on": "Aan",
+          "dimmed": "Gedimd",
+          "off": "Uit",
+          "unchanged": "Niet wijzigen"
+        }
+      }
+    },
+    "switch": {
+      "tap_and_tilt": {
+        "name": "Tikken en kantelen"
+      },
+      "schedule": {
+        "name": "Schema"
+      },
+      "schedule_headphones": {
+        "name": "Schema: ook koptelefoon"
+      },
+      "live": {
+        "name": "Nieuwe inhoud eerst"
+      },
+      "private": {
+        "name": "Alleen eigen boxen"
+      }
+    },
+    "text": {
+      "name": {
+        "name": "Naam"
+      }
+    },
+    "time": {
+      "night_start": {
+        "name": "Schema: nacht vanaf"
+      },
+      "day_start": {
+        "name": "Schema: dag vanaf"
+      }
+    },
+    "button": {
+      "shuffle": {
+        "name": "Hoofdstukken schudden"
+      },
+      "clear": {
+        "name": "Alle hoofdstukken wissen"
+      },
+      "refresh": {
+        "name": "Nu bijwerken"
+      }
+    },
+    "event": {
+      "collection_change": {
+        "name": "Wijziging verzameling",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "added": "Nieuwe Tonie",
+              "removed": "Tonie verwijderd"
+            }
+          }
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "login_failed": {
+      "message": "De aanmelding bij tonies is geweigerd. Log opnieuw in."
+    },
+    "cloud_error": {
+      "message": "De tonies-cloud heeft de wijziging niet geaccepteerd: {error}"
+    },
+    "not_allowed": {
+      "message": "Je tonies-account mag dit niet in dit huishouden."
+    },
+    "gone": {
+      "message": "Deze Tonie zit niet meer in het account."
+    },
+    "too_many": {
+      "message": "Te veel wijzigingen achter elkaar. Wacht even."
+    },
+    "no_creative": {
+      "message": "Kies een Creative-Tonie."
+    },
+    "no_chapter": {
+      "message": "Hoofdstuk \"{chapter}\" bestaat niet of meerdere keren."
+    },
+    "full": {
+      "message": "De Creative-Tonie is vol."
+    },
+    "empty": {
+      "message": "Het bestand is leeg."
+    },
+    "too_large": {
+      "message": "Het bestand is te groot."
+    },
+    "format": {
+      "message": "Dit bestand kan niet als audio worden gelezen."
+    },
+    "not_found": {
+      "message": "Bestand of map niet gevonden."
+    },
+    "folder_empty": {
+      "message": "Er staan geen audiobestanden in deze map."
+    },
+    "path": {
+      "message": "Home Assistant mag deze map niet lezen. Voeg ze toe aan allowlist_external_dirs."
+    },
+    "address": {
+      "message": "Dit adres begint niet met http of https."
+    },
+    "download": {
+      "message": "Downloaden mislukt: {error}"
+    },
+    "feed": {
+      "message": "De podcast heeft geen geschikte aflevering."
+    }
+  }
+}

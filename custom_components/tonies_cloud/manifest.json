@@ -1,0 +1,14 @@
+{
+  "domain": "tonies_cloud",
+  "name": "Tonies Cloud",
+  "after_dependencies": ["frontend", "media_source"],
+  "codeowners": ["@M-Rapske"],
+  "config_flow": true,
+  "dependencies": ["http", "websocket_api"],
+  "documentation": "https://github.com/M-Rapske/ha-tonies-cloud",
+  "integration_type": "hub",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/M-Rapske/ha-tonies-cloud/issues",
+  "requirements": [],
+  "version": "0.1.0"
+}

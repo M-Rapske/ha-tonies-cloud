@@ -1,0 +1,238 @@
+add_audio:
+  fields:
+    device_id:
+      required: true
+      selector:
+        device:
+          filter:
+            - integration: tonies_cloud
+              model: Kreativ-Tonie
+    media:
+      selector:
+        media:
+          accept: ["audio/*"]
+    url:
+      example: "https://example.com/geschichte.mp3"
+      selector:
+        text:
+    path:
+      example: "/media/geschichte.mp3"
+      selector:
+        text:
+    title:
+      example: "Gute Nacht"
+      selector:
+        text:
+    position:
+      default: auto
+      selector:
+        select:
+          translation_key: position
+          options: ["auto", "start", "end"]
+    replace:
+      default: false
+      selector:
+        boolean:
+
+load_podcast:
+  fields:
+    device_id:
+      required: true
+      selector:
+        device:
+          filter:
+            - integration: tonies_cloud
+              model: Kreativ-Tonie
+    feed_url:
+      required: true
+      example: "https://example.com/podcast.xml"
+      selector:
+        text:
+    episodes:
+      default: 3
+      selector:
+        number:
+          min: 1
+          max: 99
+          mode: box
+    order:
+      default: newest
+      selector:
+        select:
+          translation_key: podcast_order
+          options: ["newest", "oldest", "random"]
+    max_minutes:
+      default: 85
+      selector:
+        number:
+          min: 1
+          max: 90
+          mode: box
+          unit_of_measurement: min
+    replace:
+      default: true
+      selector:
+        boolean:
+
+load_folder:
+  fields:
+    device_id:
+      required: true
+      selector:
+        device:
+          filter:
+            - integration: tonies_cloud
+              model: Kreativ-Tonie
+    folder:
+      required: true
+      example: "media-source://media_source/local/tonies"
+      selector:
+        text:
+    count:
+      default: 5
+      selector:
+        number:
+          min: 1
+          max: 99
+          mode: box
+    order:
+      default: name
+      selector:
+        select:
+          translation_key: folder_order
+          options: ["name", "reverse", "random"]
+    replace:
+      default: true
+      selector:
+        boolean:
+
+remove_chapter:
+  fields:
+    device_id:
+      required: true
+      selector:
+        device:
+          filter:
+            - integration: tonies_cloud
+              model: Kreativ-Tonie
+    chapter:
+      required: true
+      example: "1"
+      selector:
+        text:
+
+rename_chapter:
+  fields:
+    device_id:
+      required: true
+      selector:
+        device:
+          filter:
+            - integration: tonies_cloud
+              model: Kreativ-Tonie
+    chapter:
+      required: true
+      example: "1"
+      selector:
+        text:
+    title:
+      required: true
+      example: "Gute Nacht"
+      selector:
+        text:
+
+move_chapter:
+  fields:
+    device_id:
+      required: true
+      selector:
+        device:
+          filter:
+            - integration: tonies_cloud
+              model: Kreativ-Tonie
+    chapter:
+      required: true
+      example: "3"
+      selector:
+        text:
+    position:
+      required: true
+      selector:
+        number:
+          min: 1
+          max: 99
+          mode: box
+
+sort_chapters:
+  fields:
+    device_id:
+      required: true
+      selector:
+        device:
+          filter:
+            - integration: tonies_cloud
+              model: Kreativ-Tonie
+    order:
+      default: title
+      selector:
+        select:
+          translation_key: chapter_order
+          options: ["title", "duration", "reverse", "random"]
+
+edit_chapters:
+  fields:
+    device_id:
+      required: true
+      selector:
+        device:
+          filter:
+            - integration: tonies_cloud
+              model: Kreativ-Tonie
+    order:
+      selector:
+        object:
+    titles:
+      selector:
+        object:
+    remove:
+      selector:
+        object:
+
+clear:
+  fields:
+    device_id:
+      required: true
+      selector:
+        device:
+          filter:
+            - integration: tonies_cloud
+              model: Kreativ-Tonie
+
+set_lock:
+  fields:
+    tonie_id:
+      required: true
+      selector:
+        text:
+    locked:
+      required: true
+      selector:
+        boolean:
+
+remove_tune:
+  fields:
+    tonie_id:
+      required: true
+      selector:
+        text:
+
+read_messages:
+
+refresh:
+
+get_collection:
+  fields:
+    search:
+      example: "Benjamin"
+      selector:
+        text:
