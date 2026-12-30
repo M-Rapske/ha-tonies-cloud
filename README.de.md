@@ -132,7 +132,7 @@ actions:
 
 - **Änderungen auf die Box holen:** Halte ein Ohr etwa 3 Sekunden gedrückt, bis ein Ton kommt. Vorher gilt die alte Einstellung. Das betrifft auch die Nachtruhe: Sie ändert den Wert in der Cloud, die Box übernimmt ihn erst beim nächsten Abgleich.
 - **Wachzeit ist nicht Spielzeit.** Gezählt wird, wie lange die Box im WLAN ist. Der Router meldet eine schlafende Box oft erst einige Minuten später ab. Steht sie auf der Ladestation, kann sie wach bleiben.
-- **Gerätetracker nicht gefunden?** Bei FRITZ!Box Tools ist er oft deaktiviert. Aktiviere die Entität und wähle sie unter **Konfigurieren** aus.
+- **Gerätetracker nicht gefunden?** Bei FRITZ!Box Tools ist er oft deaktiviert. Aktiviere die Entität und wähle sie bei Tonies Cloud über das **Zahnrad** aus.
 - **Kreativ-Tonies** fassen 90 Minuten und 99 Kapitel.
 - **Aufnehmen** braucht HTTPS und die Erlaubnis für das Mikrofon.
 - **Passwort:** Home Assistant speichert es unverschlüsselt in `.storage`, wie bei vielen Integrationen. Nutze ein eigenes Passwort und verschlüssele deine Backups. Es geht nur an `login.tonies.com`. Nach einer Ablehnung versucht die Integration es nicht erneut, damit das Konto nicht gesperrt wird.

@@ -1,5 +1,5 @@
 /*! Tonies Cloud Cards | MIT | part of https://github.com/M-Rapske/ha-tonies-cloud */
-const VERSION = "0.1.0";
+const VERSION = "0.1.1";
 const DOMAIN = "tonies_cloud";
 const HOUR = 3600e3, DAY = 24 * HOUR;
 const ACCEPT = "audio/*,.mp3,.m4a,.m4b,.aac,.ogg,.oga,.opus,.flac,.wav,.wma,.aif,.aiff";

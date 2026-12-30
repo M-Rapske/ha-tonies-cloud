@@ -31,16 +31,10 @@
   "options": {
     "step": {
       "init": {
-        "title": "Aktualisierung",
+        "title": "Gerätetracker und Aktualisierung",
+        "description": "Eine Toniebox der ersten Generation ist nur im WLAN, solange sie wach ist. Wähle für jede Box ihren Gerätetracker, zum Beispiel aus FRITZ!Box Tools, um die Wachzeit zu erfassen. Fehlt er in der Liste, aktiviere ihn zuerst dort. Ohne Auswahl sucht die Integration selbst. MAC-Adressen: {macs}",
         "data": {
           "scan_interval": "Abfrage alle"
-        }
-      },
-      "tracker": {
-        "title": "Wachzeit: {box}",
-        "description": "Eine Toniebox der ersten Generation ist nur im WLAN, solange sie wach ist. Wähle den Gerätetracker der Box, zum Beispiel aus FRITZ!Box Tools, um ihre Wachzeit zu erfassen. MAC-Adresse der Box: {mac}. Ohne Auswahl sucht die Integration selbst.",
-        "data": {
-          "tracker": "Gerätetracker"
         }
       }
     }

@@ -31,16 +31,10 @@
   "options": {
     "step": {
       "init": {
-        "title": "Actualización",
+        "title": "Rastreadores y actualización",
+        "description": "Una Toniebox de primera generación solo está en la wifi mientras está activa. Elige el rastreador de cada caja, por ejemplo de FRITZ!Box Tools. Si no aparece, actívalo allí primero. Sin elección, la integración busca sola. Direcciones MAC: {macs}",
         "data": {
           "scan_interval": "Actualizar cada"
-        }
-      },
-      "tracker": {
-        "title": "Tiempo activa: {box}",
-        "description": "Una Toniebox de primera generación solo está en la wifi mientras está activa. Elige su rastreador, por ejemplo de FRITZ!Box Tools. Dirección MAC: {mac}. Sin elección, la integración busca sola.",
-        "data": {
-          "tracker": "Rastreador"
         }
       }
     }

@@ -31,16 +31,10 @@
   "options": {
     "step": {
       "init": {
-        "title": "Updates",
+        "title": "Device trackers and updates",
+        "description": "A first generation Toniebox is only on the WLAN while it is awake. Choose the device tracker of each box, for example from FRITZ!Box Tools, to record how long it is awake. If it is not in the list, enable it there first. Without a choice the integration searches by itself. MAC addresses: {macs}",
         "data": {
           "scan_interval": "Update every"
-        }
-      },
-      "tracker": {
-        "title": "Time awake: {box}",
-        "description": "A first generation Toniebox is only on the WLAN while it is awake. Choose the device tracker of the box, for example from FRITZ!Box Tools, to record how long it is awake. MAC address of the box: {mac}. Without a choice the integration searches by itself.",
-        "data": {
-          "tracker": "Device tracker"
         }
       }
     }

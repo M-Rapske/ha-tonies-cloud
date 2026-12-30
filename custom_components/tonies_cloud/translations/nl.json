@@ -31,16 +31,10 @@
   "options": {
     "step": {
       "init": {
-        "title": "Bijwerken",
+        "title": "Apparaattrackers en bijwerken",
+        "description": "Een Toniebox van de eerste generatie is alleen op de wifi zolang ze wakker is. Kies voor elke box de apparaattracker, bijvoorbeeld uit FRITZ!Box Tools. Staat die niet in de lijst, schakel hem daar eerst in. Zonder keuze zoekt de integratie zelf. MAC-adressen: {macs}",
         "data": {
           "scan_interval": "Bijwerken elke"
-        }
-      },
-      "tracker": {
-        "title": "Tijd wakker: {box}",
-        "description": "Een Toniebox van de eerste generatie is alleen op de wifi zolang ze wakker is. Kies de apparaattracker van de box, bijvoorbeeld uit FRITZ!Box Tools. MAC-adres van de box: {mac}. Zonder keuze zoekt de integratie zelf.",
-        "data": {
-          "tracker": "Apparaattracker"
         }
       }
     }

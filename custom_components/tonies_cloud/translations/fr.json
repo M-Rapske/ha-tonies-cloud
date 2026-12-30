@@ -31,16 +31,10 @@
   "options": {
     "step": {
       "init": {
-        "title": "Actualisation",
+        "title": "Traceurs et actualisation",
+        "description": "Une Toniebox de première génération n'est sur le Wi-Fi que lorsqu'elle est éveillée. Choisissez le traceur de chaque boîte, par exemple de FRITZ!Box Tools. S'il manque, activez-le d'abord. Sans choix, l'intégration cherche elle-même. Adresses MAC : {macs}",
         "data": {
           "scan_interval": "Actualiser toutes les"
-        }
-      },
-      "tracker": {
-        "title": "Temps d'éveil : {box}",
-        "description": "Une Toniebox de première génération n'est sur le Wi-Fi que lorsqu'elle est éveillée. Choisissez son traceur d'appareil, par exemple de FRITZ!Box Tools. Adresse MAC : {mac}. Sans choix, l'intégration cherche elle-même.",
-        "data": {
-          "tracker": "Traceur d'appareil"
         }
       }
     }

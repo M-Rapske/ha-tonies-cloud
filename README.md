@@ -132,7 +132,7 @@ actions:
 
 - **Getting changes onto the box:** hold one ear for about 3 seconds until you hear a sound. Until then the old setting applies. This includes night mode: it changes the value in the cloud, and the box takes it over with its next sync.
 - **Time awake is not playing time.** It counts how long the box is on the WLAN. Routers often report a sleeping box a few minutes late. On the charging station it may stay awake.
-- **Device tracker not found?** In FRITZ!Box Tools it is often disabled. Enable the entity and choose it under **Configure**.
+- **Device tracker not found?** In FRITZ!Box Tools it is often disabled. Enable the entity and choose it with the **gear icon** of Tonies Cloud.
 - **Creative Tonies** hold 90 minutes and 99 chapters.
 - **Recording** needs HTTPS and permission to use the microphone.
 - **Password:** Home Assistant stores it unencrypted in `.storage`, as with many integrations. Use a separate password and encrypt your backups. It is only sent to `login.tonies.com`. After a rejection the integration does not try again, so the account does not get locked.

@@ -109,62 +109,45 @@ class ToniesConfigFlow(ConfigFlow, domain=DOMAIN):
 
 
 class ToniesOptionsFlow(OptionsFlow):
-    """Update interval, then the device tracker of each box."""
-
-    def __init__(self) -> None:
-        self._options: dict[str, Any] = {}
-        self._boxes: list[tuple[str, str]] = []
+    """Update interval and the device tracker of each box on one page."""
 
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         old = self.config_entry.options
+        trackers = dict(old.get(CONF_TRACKERS) or {})
+        coordinator = getattr(self.config_entry, "runtime_data", None)
+        boxes = coordinator.data["boxes"] if coordinator is not None and coordinator.data else {}
+        # The form shows a key without translation as it is, so the name of the box is the label.
+        names = [box.get("name") or box_id for box_id, box in boxes.items()]
+        fields = {
+            f"{name} ({box_id})" if names.count(name) > 1 or name == CONF_SCAN_INTERVAL else name: box_id
+            for name, box_id in zip(names, boxes, strict=True)
+        }
         if user_input is not None:
-            self._options = {
-                CONF_SCAN_INTERVAL: int(user_input[CONF_SCAN_INTERVAL]),
-                CONF_TRACKERS: dict(old.get(CONF_TRACKERS) or {}),
-            }
-            coordinator = getattr(self.config_entry, "runtime_data", None)
-            if coordinator is not None and coordinator.data:
-                self._boxes = [(i, b.get("name") or i) for i, b in coordinator.data["boxes"].items()]
-            return await self.async_step_tracker()
+            for label, box_id in fields.items():
+                if chosen := user_input.get(label):
+                    trackers[box_id] = chosen
+                else:
+                    trackers.pop(box_id, None)
+            return self.async_create_entry(
+                data={CONF_SCAN_INTERVAL: int(user_input[CONF_SCAN_INTERVAL]), CONF_TRACKERS: trackers}
+            )
+        schema: dict[Any, Any] = {
+            vol.Optional(
+                label,
+                description={"suggested_value": trackers.get(box_id) or coordinator.trackers.get(box_id)},
+            ): EntitySelector(EntitySelectorConfig(domain="device_tracker"))
+            for label, box_id in fields.items()
+        }
+        schema[
+            vol.Required(CONF_SCAN_INTERVAL, default=old.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_MINUTES))
+        ] = NumberSelector(
+            NumberSelectorConfig(
+                min=5, max=240, step=1, mode=NumberSelectorMode.BOX, unit_of_measurement="min"
+            )
+        )
+        macs = [f"{label}: {boxes[box_id].get('macAddress') or '–'}" for label, box_id in fields.items()]
         return self.async_show_form(
             step_id="init",
-            data_schema=vol.Schema(
-                {
-                    vol.Required(
-                        CONF_SCAN_INTERVAL, default=old.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_MINUTES)
-                    ): NumberSelector(
-                        NumberSelectorConfig(
-                            min=5, max=240, step=1, mode=NumberSelectorMode.BOX,
-                            unit_of_measurement="min",
-                        )
-                    )
-                }
-            ),
-        )
-
-    async def async_step_tracker(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        trackers = self._options[CONF_TRACKERS]
-        if user_input is not None:
-            box_id, _ = self._boxes.pop(0)
-            if chosen := user_input.get("tracker"):
-                trackers[box_id] = chosen
-            else:
-                trackers.pop(box_id, None)
-        if not self._boxes:
-            return self.async_create_entry(data=self._options)
-        box_id, name = self._boxes[0]
-        coordinator = self.config_entry.runtime_data
-        found = trackers.get(box_id) or coordinator.trackers.get(box_id)
-        mac = coordinator.data["boxes"].get(box_id, {}).get("macAddress") or "–"
-        return self.async_show_form(
-            step_id="tracker",
-            data_schema=vol.Schema(
-                {
-                    vol.Optional("tracker", description={"suggested_value": found}): EntitySelector(
-                        EntitySelectorConfig(domain="device_tracker")
-                    )
-                }
-            ),
-            description_placeholders={"box": name, "mac": mac},
-            last_step=len(self._boxes) == 1,
+            data_schema=vol.Schema(schema),
+            description_placeholders={"macs": ", ".join(macs) or "–"},
         )

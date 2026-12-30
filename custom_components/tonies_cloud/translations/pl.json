@@ -31,16 +31,10 @@
   "options": {
     "step": {
       "init": {
-        "title": "Aktualizacja",
+        "title": "Trackery i aktualizacja",
+        "description": "Toniebox pierwszej generacji jest w sieci Wi-Fi tylko, gdy jest aktywny. Wybierz tracker każdego boxa, na przykład z FRITZ!Box Tools. Jeśli go brakuje, najpierw go tam włącz. Bez wyboru integracja szuka sama. Adresy MAC: {macs}",
         "data": {
           "scan_interval": "Aktualizuj co"
-        }
-      },
-      "tracker": {
-        "title": "Czas aktywności: {box}",
-        "description": "Toniebox pierwszej generacji jest w sieci Wi-Fi tylko, gdy jest aktywny. Wybierz jego tracker, na przykład z FRITZ!Box Tools. Adres MAC: {mac}. Bez wyboru integracja szuka sama.",
-        "data": {
-          "tracker": "Tracker urządzenia"
         }
       }
     }

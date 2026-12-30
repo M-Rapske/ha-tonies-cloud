@@ -92,6 +92,20 @@ async def test_card_and_upload(hass, cloud, entry, hass_client, hass_ws_client):
     assert cloud.creative["C1"]["chapters"][-1]["title"] == "Aufnahme"
 
 
+async def test_options(hass, cloud, entry):
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+    assert [str(k) for k in result["data_schema"].schema] == ["Rote Box", "scan_interval"]
+    assert next(iter(result["data_schema"].schema)).description == {"suggested_value": "device_tracker.box"}
+    hass.states.async_set("device_tracker.other", "not_home")
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"], {"Rote Box": "device_tracker.other", "scan_interval": 15}
+    )
+    assert result["type"] == "create_entry"
+    await hass.async_block_till_done()
+    assert entry.options == {"scan_interval": 15, "trackers": {"AAAA1111": "device_tracker.other"}}
+    assert hass.states.get("binary_sensor.rote_box_awake").state == "off"
+
+
 async def test_no_warnings(hass, cloud, entry, caplog):
     await hass.services.async_call(DOMAIN, "refresh", {}, blocking=True)
     await hass.async_block_till_done()

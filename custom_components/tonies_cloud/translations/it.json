@@ -31,16 +31,10 @@
   "options": {
     "step": {
       "init": {
-        "title": "Aggiornamento",
+        "title": "Tracker e aggiornamento",
+        "description": "Una Toniebox di prima generazione è nel Wi-Fi solo mentre è attiva. Scegli il tracker di ogni box, per esempio da FRITZ!Box Tools. Se manca nell'elenco, attivalo prima lì. Senza scelta l'integrazione cerca da sola. Indirizzi MAC: {macs}",
         "data": {
           "scan_interval": "Aggiorna ogni"
-        }
-      },
-      "tracker": {
-        "title": "Tempo di attività: {box}",
-        "description": "Una Toniebox di prima generazione è nel Wi-Fi solo mentre è attiva. Scegli il suo tracker, per esempio da FRITZ!Box Tools. Indirizzo MAC: {mac}. Senza scelta l'integrazione cerca da sola.",
-        "data": {
-          "tracker": "Tracker dispositivo"
         }
       }
     }
