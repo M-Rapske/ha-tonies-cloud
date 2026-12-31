@@ -231,7 +231,10 @@ async def test_live_box(hass, cloud, live, caplog):
         "number", "set_value", {"entity_id": "number.neue_box_maximum_volume", "value": 33}, blocking=True
     )
     assert cloud.boxes[1]["maxVolume"] == 33
-    device = dr.async_get(hass).async_get_device({(DOMAIN, "box_BBBB2222")})
+    device = next(
+        d for d in dr.async_entries_for_config_entry(dr.async_get(hass), live.entry.entry_id)
+        if (DOMAIN, "box_BBBB2222") in d.identifiers
+    )
     assert device.model == "Toniebox 2"
     await hass.services.async_call(DOMAIN, "sleep_timer", {"device_id": device.id, "minutes": 30}, blocking=True)
     assert mqtt.sent[-1] == ("stl", {"state": "on", "duration": 1800})
