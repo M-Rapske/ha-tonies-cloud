@@ -58,7 +58,7 @@ Ohne HACS: `custom_components/tonies_cloud` nach `/config/custom_components/` ko
 **Toniebox** (erste Generation)
 
 - Höchste Lautstärke für Lautsprecher und Kopfhörer, LED, Klapsen und Kippen, Klapsrichtung, Name
-- **Nachtruhe:** eigener Zeitplan für Lautstärke und LED. Nach einem Ausfall holt er den Wechsel nach. Was du von Hand änderst, bleibt bis zum nächsten Wechsel.
+- **Nachtruhe:** eigener Zeitplan für Lautstärke und LED. Nach einem Ausfall holt er den Wechsel nach. Was du von Hand änderst, bleibt bis zum nächsten Wechsel. Nach jedem Wechsel musst du an der Box ein Ohr drücken, siehe unten.
 - **Wachzeit:** Minuten und Starts pro Tag, zuletzt wach
 - Hinweis, solange die Box neue Einstellungen noch nicht abgeholt hat
 
@@ -128,9 +128,26 @@ actions:
       episodes: 3
 ```
 
+### Aufs Handy erinnern lassen
+
+Meldet sich, wenn die Box neue Einstellungen noch nicht hat, also auch nach dem Umschalten der Nachtruhe.
+
+```yaml
+triggers:
+  - trigger: state
+    entity_id: binary_sensor.DEINE_BOX_einstellungen_ausstehend
+    to: "on"
+    for: "00:01:00"
+actions:
+  - action: notify.mobile_app_DEIN_HANDY
+    data:
+      message: "Bitte an der Toniebox ein Ohr 3 Sekunden drücken."
+```
+
 ## Gut zu wissen
 
-- **Änderungen auf die Box holen:** Halte ein Ohr etwa 3 Sekunden gedrückt, bis ein Ton kommt. Vorher gilt die alte Einstellung. Das betrifft auch die Nachtruhe: Sie ändert den Wert in der Cloud, die Box übernimmt ihn erst beim nächsten Abgleich.
+- **Änderungen auf die Box holen:** Halte ein Ohr etwa 3 Sekunden gedrückt, bis ein Ton kommt. Vorher gilt die alte Einstellung.
+- **Nachtruhe braucht das Ohr:** Der Zeitplan ändert den Wert nur in der Cloud. Drücke nach Beginn der Nacht und morgens nach dem Umschalten ein Ohr, sonst behält die Box die alte Lautstärke. Die Karte weist darauf hin.
 - **Wachzeit ist nicht Spielzeit.** Gezählt wird, wie lange die Box im WLAN ist. Der Router meldet eine schlafende Box oft erst einige Minuten später ab. Steht sie auf der Ladestation, kann sie wach bleiben.
 - **Gerätetracker nicht gefunden?** Bei FRITZ!Box Tools ist er oft deaktiviert. Aktiviere die Entität und wähle sie bei Tonies Cloud über das **Zahnrad** aus.
 - **Kreativ-Tonies** fassen 90 Minuten und 99 Kapitel.

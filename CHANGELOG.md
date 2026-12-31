@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.2
+
+Die Nachtruhe sagt jetzt, dass man nach dem Umschalten ein Ohr der Box drücken muss. Steht die Umstellung noch aus, fordert die Karte deutlich dazu auf.
+
+Night mode now says that you have to press an ear of the box after the switch. The card asks for it clearly while the change is pending.
+
 ## 0.1.1
 
 Gerätetracker und Abfrageintervall stehen in den Optionen jetzt auf einer Seite.

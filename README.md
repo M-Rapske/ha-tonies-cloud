@@ -58,7 +58,7 @@ Without HACS: copy `custom_components/tonies_cloud` to `/config/custom_component
 **Toniebox** (first generation)
 
 - Maximum volume for speaker and headphones, LED, tap and tilt, tap direction, name
-- **Night mode:** its own schedule for volume and LED. It catches up after an outage. Manual changes stay until the next switch.
+- **Night mode:** its own schedule for volume and LED. It catches up after an outage. Manual changes stay until the next switch. After every switch you have to press an ear on the box, see below.
 - **Time awake:** minutes and starts per day, last awake
 - A hint while the box has not fetched new settings yet
 
@@ -128,9 +128,26 @@ actions:
       episodes: 3
 ```
 
+### Get a reminder on your phone
+
+Tells you when the box does not have new settings yet, which includes a night mode switch.
+
+```yaml
+triggers:
+  - trigger: state
+    entity_id: binary_sensor.YOUR_BOX_settings_pending
+    to: "on"
+    for: "00:01:00"
+actions:
+  - action: notify.mobile_app_YOUR_PHONE
+    data:
+      message: "Please hold an ear of the Toniebox for 3 seconds."
+```
+
 ## Good to know
 
-- **Getting changes onto the box:** hold one ear for about 3 seconds until you hear a sound. Until then the old setting applies. This includes night mode: it changes the value in the cloud, and the box takes it over with its next sync.
+- **Getting changes onto the box:** hold one ear for about 3 seconds until you hear a sound. Until then the old setting applies.
+- **Night mode needs the ear:** the schedule only changes the value in the cloud. Press an ear after the night starts and again after the switch in the morning, otherwise the box keeps the old volume. The card reminds you.
 - **Time awake is not playing time.** It counts how long the box is on the WLAN. Routers often report a sleeping box a few minutes late. On the charging station it may stay awake.
 - **Device tracker not found?** In FRITZ!Box Tools it is often disabled. Enable the entity and choose it with the **gear icon** of Tonies Cloud.
 - **Creative Tonies** hold 90 minutes and 99 chapters.

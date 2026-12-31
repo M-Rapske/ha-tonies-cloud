@@ -1,5 +1,5 @@
 /*! Tonies Cloud Cards | MIT | part of https://github.com/M-Rapske/ha-tonies-cloud */
-const VERSION = "0.1.1";
+const VERSION = "0.1.2";
 const DOMAIN = "tonies_cloud";
 const HOUR = 3600e3, DAY = 24 * HOUR;
 const ACCEPT = "audio/*,.mp3,.m4a,.m4b,.aac,.ogg,.oga,.opus,.flac,.wav,.wma,.aif,.aiff";
@@ -63,6 +63,9 @@ const TEXT = {
   night: ["Nachtruhe", "Night mode", "Nachtstand", "Mode nuit", "Modalità notte", "Modo noche", "Tryb nocny"],
   nightOn: ["{0} bis {1}: {2} %", "{0} to {1}: {2} %", "{0} tot {1}: {2} %", "{0} à {1} : {2} %", "{0} – {1}: {2} %", "{0} a {1}: {2} %", "{0} do {1}: {2} %"],
   nightOff: ["Nachts automatisch leiser", "Quieter at night, automatically", "'s Nachts automatisch zachter", "Moins fort la nuit", "Più basso di notte", "Más bajo por la noche", "W nocy automatycznie ciszej"],
+  earHint: ["Drücke nach {0} und nach {1} ein Ohr etwa 3 Sekunden, bis ein Ton kommt. Erst dann übernimmt die Box die neue Lautstärke.", "After {0} and after {1}, hold one ear for about 3 seconds until you hear a sound. Only then does the box take over the new volume.", "Houd na {0} en na {1} een oor ongeveer 3 seconden ingedrukt tot je een toon hoort. Pas dan neemt de box het nieuwe volume over.", "Après {0} et après {1}, appuyez environ 3 secondes sur une oreille jusqu'au son. La boîte n'applique le nouveau volume qu'à ce moment.", "Dopo le {0} e dopo le {1}, tieni premuto un orecchio per circa 3 secondi fino al suono. Solo allora la box adotta il nuovo volume.", "Después de las {0} y de las {1}, mantén pulsada una oreja unos 3 segundos hasta oír un sonido. Solo entonces la caja aplica el nuevo volumen.", "Po {0} i po {1} przytrzymaj ucho około 3 sekundy, aż usłyszysz dźwięk. Dopiero wtedy box przejmie nową głośność."],
+  earNow: ["Jetzt Ohr drücken", "Press an ear now", "Druk nu op een oor", "Appuyez sur une oreille", "Premi ora un orecchio", "Pulsa ahora una oreja", "Naciśnij teraz ucho"],
+  earNowText: ["Die Box hat die neue Einstellung noch nicht. Halte ein Ohr etwa 3 Sekunden gedrückt, bis ein Ton kommt.", "The box does not have the new setting yet. Hold one ear for about 3 seconds until you hear a sound.", "De box heeft de nieuwe instelling nog niet. Houd een oor ongeveer 3 seconden ingedrukt tot je een toon hoort.", "La boîte n'a pas encore le nouveau réglage. Appuyez environ 3 secondes sur une oreille jusqu'au son.", "La box non ha ancora la nuova impostazione. Tieni premuto un orecchio per circa 3 secondi fino al suono.", "La caja aún no tiene el nuevo ajuste. Mantén pulsada una oreja unos 3 segundos hasta oír un sonido.", "Box nie ma jeszcze nowego ustawienia. Przytrzymaj ucho około 3 sekundy, aż usłyszysz dźwięk."],
   from: ["Nacht ab", "Night from", "Nacht vanaf", "Nuit dès", "Notte dalle", "Noche desde", "Noc od"],
   to: ["Tag ab", "Day from", "Dag vanaf", "Jour dès", "Giorno dalle", "Día desde", "Dzień od"],
   nightVol: ["Nachts", "At night", "'s Nachts", "La nuit", "Di notte", "De noche", "W nocy"],
@@ -219,7 +222,7 @@ section { margin-top:28px; } .sechead { display:flex; flex-wrap:wrap; align-item
 .ctl { margin-top:16px; } .ctl > label,.ctl > .lab { display:flex; align-items:center; gap:8px; margin-bottom:6px; font-weight:600; } .ctl .i { color:var(--muted); }
 .tog { display:flex; align-items:center; gap:14px; width:100%; min-height:52px; padding:8px 0; border:0; background:none; text-align:left; } .tog > span:first-child { flex:1; min-width:0; } .tog b { display:block; font-weight:600; } .tog small { display:block; font-size:13px; color:var(--muted); }
 .sw { flex:none; position:relative; width:46px; height:28px; border-radius:14px; background:color-mix(in srgb,var(--ink) 28%,var(--surface)); } .sw::after { content:""; position:absolute; top:3px; left:3px; width:22px; height:22px; border-radius:50%; background:#fff; box-shadow:0 1px 2px rgba(0,0,0,.35); transition:transform .15s; } [aria-checked=true] .sw { background:var(--good); } [aria-checked=true] .sw::after { transform:translateX(18px); }
-.lines { margin-top:14px; border-top:1px solid var(--line); } .lines > * + * { border-top:1px solid var(--line); }
+.note.ear { padding:12px 0; } .lines { margin-top:14px; border-top:1px solid var(--line); } .lines > * + * { border-top:1px solid var(--line); }
 .two { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,125px),1fr)); gap:12px 14px; padding:12px 0; } .field { min-width:0; } .field span { display:block; margin-bottom:4px; font-size:13px; color:var(--muted); }
 input[type=time],input[type=text],input[type=search],select { width:100%; min-height:42px; padding:0 12px; border:1px solid var(--line); border-radius:12px; background:var(--surface); color:var(--ink); }
 .notes { margin:10px 0 0; padding:0; list-style:none; border-radius:14px; background:var(--tint); } .notes li + li { border-top:1px solid var(--line); }
@@ -385,14 +388,14 @@ class ToniesCard extends Base {
     return `<article class="box"><div class="btop"><div class="bimg">${this._pic(b.image, "box")}</div><div class="bname"><h3>${esc(b.name)}</h3>${known ? `<button class="stat sub" data-act="info" data-e="${esc(a.entity_id)}" data-key="i-${esc(b.id)}"><span class="dot ${awake ? "on" : ""}"></span>${state}</button>` : `<p class="stat sub">${state}</p>`}</div></div>
       ${ctl("volume", t.volume, this._choice(b, "max_volume", this._vols()))}${ctl("phones", t.phones, this._choice(b, "max_headphone_volume", this._vols()))}
       <div class="lines">${this._toggle(b, "schedule", t.night, nightText)}
-      ${night ? `<div class="two">${this._timeField(b, "night_start", t.from)}${this._dropdown(b, "night_volume", t.nightVol, this._vols())}${this._timeField(b, "day_start", t.to)}${this._dropdown(b, "day_volume", t.dayVol, this._vols())}${open ? this._dropdown(b, "night_led", t.ledNight, ledS) + this._dropdown(b, "day_led", t.ledDay, ledS) : ""}</div>${open ? this._toggle(b, "schedule_headphones", t.alsoPhones) : ""}` : ""}
+      ${night ? `<div class="note ear">${b.pending ? `${icon("alert", "s-warn")}<div role="status"><b>${t.earNow}</b><span>${t.earNowText}</span></div>` : `${icon("info", "s-info")}<div><span>${fill(t.earHint, this._hhmm(this._val(b, "night_start") || "0:0"), this._hhmm(this._val(b, "day_start") || "0:0"))}</span></div>`}</div><div class="two">${this._timeField(b, "night_start", t.from)}${this._dropdown(b, "night_volume", t.nightVol, this._vols())}${this._timeField(b, "day_start", t.to)}${this._dropdown(b, "day_volume", t.dayVol, this._vols())}${open ? this._dropdown(b, "night_led", t.ledNight, ledS) + this._dropdown(b, "day_led", t.ledDay, ledS) : ""}</div>${open ? this._toggle(b, "schedule_headphones", t.alsoPhones) : ""}` : ""}
       ${open ? `${this._toggle(b, "tap_and_tilt", t.tap, t.tapSub)}${this._st(b, "tap_direction") ? `<div class="ctl" style="padding-bottom:16px;margin-top:0;padding-top:12px"><div class="lab">${t.tapDir}</div>${this._choice(b, "tap_direction", [["left", t.left], ["right", t.right]])}</div>` : ""}` : ""}</div>
       ${open ? ctl("light", t.led, this._choice(b, "led", led)) : ""}<button class="link" data-act="more" data-v="${esc(b.id)}" data-key="m-${esc(b.id)}" aria-expanded="${open}">${open ? t.less : t.more}</button></article>`;
   }
   _notes(boxes) {
     const t = this.t, d = this._data, l = [], add = (cls, ic, a, b, more = "") => l.push(`<li><div class="note">${icon(ic, `s-${cls}`)}<div><b>${a}</b><span>${b}</span>${more}</div></div></li>`);
     if (!d.ok) add("bad", "alert", t.stale, t.staleText);
-    for (const b of boxes || d.boxes) if (b.pending) add("warn", "sync", t.pending, fill(t.pendingText, esc(b.name)));
+    for (const b of boxes || d.boxes) if (b.pending && this._val(b, "schedule") !== "on") add("warn", "sync", t.pending, fill(t.pendingText, esc(b.name)));
     if (!boxes) {
       for (const c of d.creatives) {
         if (c.errors.length) add("bad", "alert", t.failedConv, `${esc(c.name)}: ${[...new Set(c.errors)].map((e) => t[e] && ["wrongFormat", "tooLong"].includes(e) ? t[e] : t.unknownError).join(", ")}`);
