@@ -6,7 +6,7 @@ import asyncio
 from collections.abc import Callable
 from datetime import datetime, timedelta
 import logging
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import EVENT_HOMEASSISTANT_STOP, STATE_HOME, STATE_UNAVAILABLE, STATE_UNKNOWN
@@ -33,11 +33,15 @@ from .const import (
     DOMAIN,
     SIGNAL_UPDATE,
 )
-from .logic import Schedule, Usage, content_tonie
+from .logic import Live, Schedule, Usage, content_tonie, is_live
+
+if TYPE_CHECKING:
+    from .push import PushChannel
 
 _LOGGER = logging.getLogger(__name__)
 
 type ToniesConfigEntry = ConfigEntry[ToniesCoordinator]
+type FigureListener = Callable[[str, str, dict[str, Any]], None]
 type CollectionListener = Callable[[str, dict[str, Any]], None]
 
 SAVE_DELAY = 30
@@ -72,6 +76,14 @@ class ToniesCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self._collection_failed = False
         self._stored_usage: dict[str, Any] = {}
         self._listeners_collection: list[CollectionListener] = []
+        self.live: dict[str, Live] = {}
+        self.played: dict[str, Usage] = {}
+        self.figure_seconds: dict[str, float] = {}
+        self.bedtimes: dict[str, list[dict[str, Any]]] = {}
+        self._stored_played: dict[str, Any] = {}
+        self._listeners_figure: list[FigureListener] = []
+        self._push: PushChannel | None = None
+        self._push_task: asyncio.Task[None] | None = None
         self._fresh = False
         self.tunes: dict[str, str] = {}
         self._missing: dict[str, datetime] = {}
@@ -85,6 +97,8 @@ class ToniesCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         stored = await self.store.async_load() or {}
         self.schedules = {k: Schedule.load(v) for k, v in (stored.get("schedules") or {}).items()}
         self._stored_usage = stored.get("usage") or {}
+        self._stored_played = stored.get("played") or {}
+        self.figure_seconds = stored.get("figure_seconds") or {}
         self.first_seen = stored.get("first_seen") or {}
         self._baseline = bool(stored.get("baseline"))
 
@@ -92,6 +106,8 @@ class ToniesCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         return {
             "schedules": {k: vars(v).copy() for k, v in self.schedules.items()},
             "usage": {**self._stored_usage, **{k: v.dump() for k, v in self.usage.items()}},
+            "played": {**self._stored_played, **{k: v.dump() for k, v in self.played.items()}},
+            "figure_seconds": {k: round(v) for k, v in self.figure_seconds.items()},
             "first_seen": self.first_seen,
             "baseline": self._baseline,
         }
@@ -117,6 +133,9 @@ class ToniesCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             self.schedules.setdefault(box_id, Schedule())
             if box_id not in self.usage:
                 self.usage[box_id] = Usage.load(self._stored_usage.get(box_id))
+            if is_live(data["boxes"][box_id]) and box_id not in self.live:
+                self.live[box_id] = Live()
+                self.played[box_id] = Usage.load(self._stored_played.get(box_id))
         return data
 
     async def _async_fetch(self) -> dict[str, Any]:
@@ -126,6 +145,8 @@ class ToniesCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         for house in houses:
             for box in await client.async_boxes(house["id"]):
                 boxes[box["id"]] = {**box, "householdId": house["id"]}
+                if "sleepTimerAlarm" in (box.get("features") or []):
+                    await self._async_fetch_bedtimes(house["id"], box["id"])
             for tonie in await client.async_creatives(house["id"]):
                 creatives[tonie["id"]] = {**tonie, "householdId": house["id"]}
         await self._async_fetch_collection()
@@ -142,6 +163,14 @@ class ToniesCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             "creatives": creatives,
             "notifications": notifications,
         }
+
+    async def _async_fetch_bedtimes(self, house: str, box_id: str) -> None:
+        try:
+            self.bedtimes[box_id] = await self.client.async_bedtimes(house, box_id)
+        except ToniesAuthError:
+            raise
+        except ToniesError as err:
+            _LOGGER.debug("Bedtimes not available: %s", err)
 
     async def _async_fetch_collection(self) -> None:
         now = dt_util.utcnow()
@@ -335,6 +364,8 @@ class ToniesCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         )
 
     def tracker_known(self, box_id: str) -> bool:
+        if box_id in self.live:
+            return self.push_connected and self.live[box_id].online is not None
         tracker = self.trackers.get(box_id)
         state = self.hass.states.get(tracker) if tracker else None
         return state is not None and state.state not in (STATE_UNAVAILABLE, STATE_UNKNOWN)
@@ -343,8 +374,10 @@ class ToniesCoordinator(DataUpdateCoordinator[dict[str, Any]]):
     def _count(self) -> bool:
         """Update the time awake of all boxes. Returns whether a box woke up."""
         now, woke = dt_util.now(), False
+        for box_id in self.live:
+            self._count_live(box_id, self.live[box_id].figure)
         for box_id, tracker in self.trackers.items():
-            if not tracker or box_id not in self.usage:
+            if box_id in self.live or not tracker or box_id not in self.usage:
                 continue
             state = self.hass.states.get(tracker)
             awake = state is not None and state.state == STATE_HOME
@@ -368,11 +401,153 @@ class ToniesCoordinator(DataUpdateCoordinator[dict[str, Any]]):
     async def _minute(self, now: datetime) -> None:
         before = {k: v.dump() for k, v in self.usage.items()}
         self._count()
+        # a tracker is not needed for boxes that report themselves
         if before != {k: v.dump() for k, v in self.usage.items()}:
             if now.minute % 10 == 0:
                 self.save()
             self.async_changed()
         await self.async_run_schedules()
+
+    # ---------- Toniebox 2 ----------
+    @property
+    def push_connected(self) -> bool:
+        return self._push is not None and self._push.connected
+
+    @callback
+    def _sync_push(self) -> None:
+        """Keep the live connection open for all boxes that have one."""
+        macs = {
+            str(self.data["boxes"][i]["macAddress"]).upper()
+            for i in self.live if (self.data["boxes"].get(i) or {}).get("macAddress")
+        }
+        if macs == (self._push.macs if self._push else set()):
+            return
+        if self._push_task:
+            self._push_task.cancel()
+        self._push = self._push_task = None
+        if macs:
+            # only needed with a Toniebox 2, so other accounts never load it
+            from .push import PushChannel
+
+            self._push = PushChannel(self.client, macs, self.async_live_message, self._push_state)
+            self._push_task = self.config_entry.async_create_background_task(
+                self.hass, self._async_run_push(self._push), f"{DOMAIN}_push"
+            )
+
+    async def _async_run_push(self, push: PushChannel) -> None:
+        try:
+            await push.async_run()
+        except ToniesAuthError:
+            self.config_entry.async_start_reauth(self.hass)
+
+    async def _async_stop_push(self) -> None:
+        task, self._push_task, self._push = self._push_task, None, None
+        if task:
+            task.cancel()
+            await asyncio.gather(task, return_exceptions=True)
+
+    @callback
+    def _push_state(self, connected: bool) -> None:
+        if not connected:  # nobody knows what the boxes do meanwhile, so stop counting
+            now = dt_util.now()
+            for box_id, live in self.live.items():
+                self._count_live(box_id, live.figure)
+                self.usage[box_id].update(now, False)
+                self.played[box_id].update(now, False)
+        self.async_changed()
+
+    @callback
+    def _count_live(self, box_id: str, figure: str | None) -> None:
+        """Count time awake and playing up to now. figure: what was on the box until now."""
+        live, now = self.live[box_id], dt_util.now()
+        played = self.played[box_id]
+        same_day, before = played.day == now.date().isoformat(), played.seconds
+        up = self.push_connected
+        self.usage[box_id].update(now, up and live.online is True)
+        played.update(now, up and live.playing)
+        gained = played.seconds - (before if same_day else 0)
+        if figure and gained > 0:
+            self.figure_seconds[figure] = self.figure_seconds.get(figure, 0) + gained
+
+    @callback
+    def async_live_message(self, mac: str, topic: str, data: Any) -> None:
+        """Handle a message of a Toniebox 2."""
+        box_id = next(
+            (i for i in self.live
+             if str((self.data["boxes"].get(i) or {}).get("macAddress")).upper() == mac), None
+        )
+        if box_id is None:
+            return
+        live, box = self.live[box_id], self.data["boxes"][box_id]
+        if topic == "fresh-tonies":  # content of a figure changed
+            self.hass.async_create_task(self.async_request_refresh())
+            return
+        if topic == "settings-applied":
+            box["settingsApplied"] = data is not False
+            self.async_changed()
+            return
+        before = live.figure
+        old = self.figure(box_id)
+        change = live.apply(topic, data, dt_util.utcnow())
+        self._count_live(box_id, before)
+        if live.figure and live.info_for != (live.figure, live.version) and live.online is not False:
+            live.info_for = (live.figure, live.version)
+            self.config_entry.async_create_background_task(
+                self.hass, self._async_figure_info(box_id, live.figure, live.version), f"{DOMAIN}_figure"
+            )
+        if change:
+            self.save()
+            shown = self.figure(box_id) if change == "placed" else old
+            for listener in list(self._listeners_figure):
+                listener(box_id, change, shown or {})
+        self.async_changed()
+
+    async def _async_figure_info(self, box_id: str, figure: str, version: int) -> None:
+        """Chapters of bought figures often only come from here."""
+        try:
+            info = await self.client.async_playback_info(box_id, figure, version)
+        except ToniesError as err:
+            _LOGGER.debug("Figure details not available: %s", err)
+            return
+        live = self.live[box_id]
+        if live.info_for == (figure, version):
+            live.info = info
+            self.async_changed()
+
+    @callback
+    def async_listen_figure(self, listener: FigureListener) -> CALLBACK_TYPE:
+        self._listeners_figure.append(listener)
+        return lambda: self._listeners_figure.remove(listener)
+
+    def figure(self, box_id: str) -> dict[str, Any] | None:
+        """The figure on a Toniebox 2 with everything known about it."""
+        live = self.live.get(box_id)
+        if live is None or not live.figure:
+            return None
+        creative, bought = self.data["creatives"].get(live.figure), self.collection.get(live.figure)
+        known, info = creative or bought or {}, live.info
+        listed = info.get("chapters") or known.get("chapters") or []
+        chapters = [
+            {"title": c.get("title") or c.get("tuneTitle") or "", "seconds": c.get("seconds") or 0}
+            for c in listed if isinstance(c, dict)
+        ]
+        return {
+            "id": live.figure,
+            "title": known.get("name") or known.get("title") or info.get("title") or live.figure,
+            "series": known.get("series") or info.get("series"),
+            "image": known.get("imageUrl") or known.get("image") or info.get("tonieImageUrl"),
+            "chapters": chapters,
+        }
+
+    async def async_command(self, box_id: str, *commands: tuple[str, dict[str, Any]]) -> None:
+        """Send commands to a Toniebox 2. It only hears them while it is awake."""
+        if box_id not in self.live or self._push is None or not self.push_connected:
+            raise HomeAssistantError(translation_domain=DOMAIN, translation_key="no_live")
+        if self.live[box_id].online is False:
+            raise HomeAssistantError(translation_domain=DOMAIN, translation_key="asleep")
+        mac = str(self.data["boxes"][box_id]["macAddress"]).upper()
+        for name, payload in commands:
+            await self.async_call(self._push.async_send(mac, name, payload))
 
     # ---------- life cycle ----------
     @callback
@@ -386,6 +561,7 @@ class ToniesCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 self._fresh = False
                 self._refresh_trackers()
                 self._remove_stale_devices()
+                self._sync_push()
 
         updated()
         self._count()
@@ -406,6 +582,7 @@ class ToniesCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             if unsub:
                 unsub()
         self._unsub_trackers = self._unsub_wake = None
+        await self._async_stop_push()
         self._count()
         await self.store.async_save(self._dump())
 

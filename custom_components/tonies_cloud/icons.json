@@ -1,6 +1,34 @@
 {
   "entity": {
+    "number": {
+      "max_volume": {
+        "default": "mdi:volume-high"
+      },
+      "max_headphone_volume": {
+        "default": "mdi:headphones"
+      },
+      "light": {
+        "default": "mdi:circle-double"
+      },
+      "bedtime_volume": {
+        "default": "mdi:volume-low"
+      },
+      "bedtime_headphone_volume": {
+        "default": "mdi:headphones"
+      },
+      "bedtime_light": {
+        "default": "mdi:weather-night"
+      }
+    },
+    "media_player": {
+      "player": {
+        "default": "mdi:speaker-wireless"
+      }
+    },
     "binary_sensor": {
+      "headphones": {
+        "default": "mdi:headphones"
+      },
       "awake": {
         "default": "mdi:speaker-wireless"
       },
@@ -15,6 +43,15 @@
       }
     },
     "sensor": {
+      "played_today": {
+        "default": "mdi:play-circle-outline"
+      },
+      "current_tonie": {
+        "default": "mdi:account-music"
+      },
+      "sleep_timer": {
+        "default": "mdi:timer-sand"
+      },
       "awake_today": {
         "default": "mdi:timer-outline"
       },
@@ -68,6 +105,12 @@
       "tap_direction": {
         "default": "mdi:gesture-tap"
       },
+      "skip_direction": {
+        "default": "mdi:gesture-tap"
+      },
+      "age_mode": {
+        "default": "mdi:human-child"
+      },
       "night_volume": {
         "default": "mdi:volume-low"
       },
@@ -82,6 +125,15 @@
       }
     },
     "switch": {
+      "skipping": {
+        "default": "mdi:gesture-tap"
+      },
+      "scrubbing": {
+        "default": "mdi:rotate-3d-variant"
+      },
+      "bedtime": {
+        "default": "mdi:bed-clock"
+      },
       "tap_and_tilt": {
         "default": "mdi:gesture-tap"
       },
@@ -99,6 +151,9 @@
       }
     },
     "text": {
+      "bedtime_color": {
+        "default": "mdi:palette"
+      },
       "name": {
         "default": "mdi:rename"
       }
@@ -112,6 +167,9 @@
       }
     },
     "button": {
+      "sleep": {
+        "default": "mdi:sleep"
+      },
       "shuffle": {
         "default": "mdi:shuffle-variant"
       },
@@ -123,12 +181,27 @@
       }
     },
     "event": {
+      "figure_change": {
+        "default": "mdi:swap-horizontal"
+      },
       "collection_change": {
         "default": "mdi:account-plus"
       }
     }
   },
   "services": {
+    "sleep_timer": {
+      "service": "mdi:timer-sand"
+    },
+    "set_alarm": {
+      "service": "mdi:alarm"
+    },
+    "save_bedtime": {
+      "service": "mdi:bed-clock"
+    },
+    "delete_bedtime": {
+      "service": "mdi:bed-empty"
+    },
     "add_audio": {
       "service": "mdi:music-note-plus"
     },

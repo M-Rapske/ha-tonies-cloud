@@ -28,6 +28,8 @@ Tonieboxen, Kreativ-Tonies und die ganze Sammlung in Home Assistant, mit vier fe
 
 ![Analyse](images/de/analyse.png)
 
+![Toniebox 2](images/de/toniebox-2.png)
+
 Alle Bilder zeigen erfundene Beispieldaten.
 
 ## Installation über HACS
@@ -51,7 +53,7 @@ Ohne HACS: `custom_components/tonies_cloud` nach `/config/custom_components/` ko
 ## Voraussetzungen
 
 - Home Assistant 2026.8 oder neuer
-- Für die Wachzeit: ein Gerätetracker für die Box, zum Beispiel aus FRITZ!Box Tools, UniFi oder Nmap
+- Für die Wachzeit einer Box der ersten Generation: ein Gerätetracker für die Box, zum Beispiel aus FRITZ!Box Tools, UniFi oder Nmap
 
 ## Funktionen
 
@@ -61,6 +63,15 @@ Ohne HACS: `custom_components/tonies_cloud` nach `/config/custom_components/` ko
 - **Nachtruhe:** eigener Zeitplan für Lautstärke und LED. Nach einem Ausfall holt er den Wechsel nach. Was du von Hand änderst, bleibt bis zum nächsten Wechsel. Nach jedem Wechsel musst du an der Box ein Ohr drücken, siehe unten.
 - **Wachzeit:** Minuten und Starts pro Tag, zuletzt wach
 - Hinweis, solange die Box neue Einstellungen noch nicht abgeholt hat
+
+**Toniebox 2** (noch nicht an einer echten Box getestet, siehe unten)
+
+- **Player:** aufgestellter Tonie mit Bild, Kapitel und Position, dazu Wiedergabe, Pause, Kapitelwahl, Spulen und Lautstärke
+- Akku, Ladezustand und Kopfhörer, dazu ein Ereignis beim Aufstellen und Abnehmen eines Tonies
+- **Schlaftimer, Wecker und Schlafen legen**, Schlafenszeiten aus der App ein- und ausschalten, anlegen und löschen
+- Lautstärke in Prozent, Lichtring, eigene Werte zur Schlafenszeit, Klapsen, Kippen und Altersstufe
+- **Echte Spielzeit** pro Tag und die meistgehörten Tonies
+- Einstellungen kommen sofort an, wenn die Box wach ist. Das Ohr musst du nicht drücken.
 
 **Kreativ-Tonies**
 
@@ -77,11 +88,11 @@ Ohne HACS: `custom_components/tonies_cloud` nach `/config/custom_components/` ko
 
 ### Was mit einer Box der ersten Generation nicht geht
 
-Die Cloud verrät bei diesen Boxen nicht, welcher Tonie gerade steht, was läuft und wie voll der Akku ist. Fernsteuern lässt sich die Wiedergabe auch nicht. Dafür braucht es eine Toniebox 2 oder [TeddyCloud](https://github.com/toniebox-reverse-engineering/teddycloud).
+Die Cloud verrät bei diesen Boxen nicht, welcher Tonie gerade steht, was läuft und wie voll der Akku ist. Fernsteuern lässt sich die Wiedergabe auch nicht. Dafür braucht es eine Toniebox 2 (siehe unten) oder [TeddyCloud](https://github.com/toniebox-reverse-engineering/teddycloud).
 
 ### Toniebox 2: Rückmeldungen gesucht
 
-Ich habe selbst keine Toniebox 2, deshalb ist sie hier **nicht getestet**. Sie sollte mit den Grundeinstellungen erscheinen, die die Cloud wie bei der ersten Generation liefert. Manche Einstellungen können fehlen oder keinen Wert anzeigen. Wiedergabe, aufgestellter Tonie und Akku sind nicht eingebaut. Kreativ-Tonies und Sammlung hängen nicht von der Box ab.
+Ich habe selbst keine Toniebox 2. Die Unterstützung ist nach den Messungen anderer Projekte gebaut und nur mit einer nachgestellten Box geprüft, **nicht mit einer echten**. Es kann also etwas fehlen oder nicht funktionieren. Boxen der ersten Generation, Kreativ-Tonies und Sammlung sind davon nicht betroffen.
 
 Du hast eine Toniebox 2? Dann hilft mir deine Rückmeldung sehr: [Issue öffnen](https://github.com/M-Rapske/ha-tonies-cloud/issues/new?title=Toniebox%202%3A%20) und kurz schreiben, was funktioniert und was fehlt. Am besten hängst du die Diagnosedatei an (**Geräte & Dienste → Tonies Cloud → ⋮ → Diagnose herunterladen**). Die Integration schreibt weder Passwort noch Namen oder MAC-Adressen hinein. Schau trotzdem kurz hinein, bevor du sie veröffentlichst.
 
@@ -117,6 +128,8 @@ Alles lässt sich im visuellen Editor einstellen.
 | `edit_chapters` | Mehrere Kapitel in einem Schritt ordnen, umbenennen, löschen |
 | `remove_chapter`, `rename_chapter`, `move_chapter`, `sort_chapters`, `clear` | Einzelne Änderungen |
 | `set_lock`, `remove_tune` | Tonies der Sammlung |
+| `sleep_timer`, `set_alarm` | Schlaftimer und Wecker, nur Toniebox 2 |
+| `save_bedtime`, `delete_bedtime` | Schlafenszeiten, nur Toniebox 2 |
 | `get_collection` | Sammlung als Antwort |
 | `read_messages`, `refresh` | Mitteilungen lesen, alles neu laden |
 
@@ -152,14 +165,15 @@ actions:
 
 ## Gut zu wissen
 
-- **Änderungen auf die Box holen:** Halte ein Ohr etwa 3 Sekunden gedrückt, bis ein Ton kommt. Vorher gilt die alte Einstellung.
-- **Nachtruhe braucht das Ohr:** Der Zeitplan ändert den Wert nur in der Cloud. Drücke nach Beginn der Nacht und morgens nach dem Umschalten ein Ohr, sonst behält die Box die alte Lautstärke. Die Karte weist darauf hin.
-- **Wachzeit ist nicht Spielzeit.** Gezählt wird, wie lange die Box im WLAN ist. Der Router meldet eine schlafende Box oft erst einige Minuten später ab. Steht sie auf der Ladestation, kann sie wach bleiben.
+- **Änderungen auf die Box holen (erste Generation):** Halte ein Ohr etwa 3 Sekunden gedrückt, bis ein Ton kommt. Vorher gilt die alte Einstellung.
+- **Nachtruhe braucht das Ohr (erste Generation):** Der Zeitplan ändert den Wert nur in der Cloud. Drücke nach Beginn der Nacht und morgens nach dem Umschalten ein Ohr, sonst behält die Box die alte Lautstärke. Die Karte weist darauf hin.
+- **Toniebox 2 schläft?** Dann nimmt sie keine Befehle an. Wecken lässt sie sich nur an der Box selbst.
+- **Wachzeit ist nicht Spielzeit (erste Generation).** Gezählt wird, wie lange die Box im WLAN ist. Der Router meldet eine schlafende Box oft erst einige Minuten später ab. Steht sie auf der Ladestation, kann sie wach bleiben.
 - **Gerätetracker nicht gefunden?** Bei FRITZ!Box Tools ist er oft deaktiviert. Aktiviere die Entität und wähle sie bei Tonies Cloud über das **Zahnrad** aus.
 - **Kreativ-Tonies** fassen 90 Minuten und 99 Kapitel.
 - **Aufnehmen** braucht HTTPS und die Erlaubnis für das Mikrofon.
 - **Passwort:** Home Assistant speichert es unverschlüsselt in `.storage`, wie bei vielen Integrationen. Nutze ein eigenes Passwort und verschlüssele deine Backups. Es geht nur an `login.tonies.com`. Nach einer Ablehnung versucht die Integration es nicht erneut, damit das Konto nicht gesperrt wird.
-- **Netzwerk:** Die Integration spricht mit `login.tonies.com`, `api.prod.tcs.toys` und dem Speicher, den die Cloud für Uploads nennt. Dazu kommen Podcasts und Adressen, die du selbst angibst. Bilder lädt dein Browser direkt von tonies.
+- **Netzwerk:** Die Integration spricht mit `login.tonies.com`, `api.prod.tcs.toys` und dem Speicher, den die Cloud für Uploads nennt. Mit einer Toniebox 2 kommt `ici.tonie.cloud` dazu, die Echtzeit-Verbindung der App. Dazu kommen Podcasts und Adressen, die du selbst angibst. Bilder lädt dein Browser direkt von tonies.
 
 ## Vorschau ohne Home Assistant
 
@@ -167,7 +181,7 @@ actions:
 
 ## Dank
 
-Welche Felder die Cloud liefert, war dank dieser Projekte nachvollziehbar: [HA-Toniebox](https://github.com/git4sim/HA-Toniebox), [tonies-ha](https://github.com/david120378/tonies-ha) und [tonie-api](https://github.com/Wilhelmsson177/tonie-api).
+Welche Felder die Cloud liefert, war dank dieser Projekte nachvollziehbar: [HA-Toniebox](https://github.com/git4sim/HA-Toniebox), [tonies-ha](https://github.com/david120378/tonies-ha), [ha-storybox-plus](https://github.com/n-schilling/ha-storybox-plus) (Echtzeit-Verbindung der Toniebox 2) und [tonie-api](https://github.com/Wilhelmsson177/tonie-api).
 
 ## Übersetzungen
 

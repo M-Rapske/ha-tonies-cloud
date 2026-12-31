@@ -52,6 +52,12 @@
       },
       "conversion_problem": {
         "name": "Conversione"
+      },
+      "charging": {
+        "name": "In carica"
+      },
+      "headphones": {
+        "name": "Cuffie"
       }
     },
     "sensor": {
@@ -93,6 +99,21 @@
       },
       "notifications": {
         "name": "Messaggi"
+      },
+      "played_today": {
+        "name": "Ascolto oggi"
+      },
+      "battery": {
+        "name": "Batteria"
+      },
+      "headphone_battery": {
+        "name": "Batteria cuffie"
+      },
+      "current_tonie": {
+        "name": "Tonie attuale"
+      },
+      "sleep_timer": {
+        "name": "Fine timer di sonno"
       }
     },
     "select": {
@@ -140,6 +161,16 @@
           "off": "Spenta",
           "unchanged": "Non modificare"
         }
+      },
+      "skip_direction": {
+        "name": "Colpo per capitolo successivo",
+        "state": {
+          "left": "Sinistra",
+          "right": "Destra"
+        }
+      },
+      "age_mode": {
+        "name": "Modalità età"
       }
     },
     "switch": {
@@ -157,11 +188,23 @@
       },
       "private": {
         "name": "Solo box proprie"
+      },
+      "skipping": {
+        "name": "Colpi"
+      },
+      "scrubbing": {
+        "name": "Inclinazione"
+      },
+      "bedtime": {
+        "name": "Ora della nanna: {name}"
       }
     },
     "text": {
       "name": {
         "name": "Nome"
+      },
+      "bedtime_color": {
+        "name": "Ora della nanna: colore"
       }
     },
     "time": {
@@ -181,6 +224,9 @@
       },
       "refresh": {
         "name": "Aggiorna ora"
+      },
+      "sleep": {
+        "name": "Metti a dormire"
       }
     },
     "event": {
@@ -194,6 +240,42 @@
             }
           }
         }
+      },
+      "figure_change": {
+        "name": "Cambio di personaggio",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "placed": "Posizionato",
+              "removed": "Rimosso"
+            }
+          }
+        }
+      }
+    },
+    "number": {
+      "max_volume": {
+        "name": "Volume massimo"
+      },
+      "max_headphone_volume": {
+        "name": "Volume massimo cuffie"
+      },
+      "light": {
+        "name": "Anello luminoso"
+      },
+      "bedtime_volume": {
+        "name": "Ora della nanna: volume"
+      },
+      "bedtime_headphone_volume": {
+        "name": "Ora della nanna: volume cuffie"
+      },
+      "bedtime_light": {
+        "name": "Ora della nanna: anello luminoso"
+      }
+    },
+    "media_player": {
+      "player": {
+        "name": "Lettore"
       }
     }
   },
@@ -248,6 +330,24 @@
     },
     "feed": {
       "message": "Il podcast non ha episodi adatti."
+    },
+    "no_live": {
+      "message": "Nessuna connessione live con la Toniebox 2."
+    },
+    "asleep": {
+      "message": "La Toniebox dorme. Si può svegliare solo dalla box stessa."
+    },
+    "no_figure": {
+      "message": "Nessun Tonie sulla Toniebox."
+    },
+    "no_box2": {
+      "message": "Scegli una Toniebox 2."
+    },
+    "alarm_range": {
+      "message": "La sveglia deve essere tra 5 minuti e 18 ore."
+    },
+    "bedtime_incomplete": {
+      "message": "Una nuova ora della nanna richiede ora, sveglia e giorni."
     }
   }
 }

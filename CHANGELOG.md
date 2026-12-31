@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.0
+
+Unterstützung für die Toniebox 2: Player mit aufgestelltem Tonie, Kapitel und Lautstärke, Akku, Kopfhörer, Schlaftimer, Wecker, Schlafenszeiten, Lichtring, echte Spielzeit und meistgehörte Tonies. Noch nicht an einer echten Box getestet, Rückmeldungen sind willkommen. Für Boxen der ersten Generation ändert sich nichts.
+
+Support for the Toniebox 2: player with the current Tonie, chapter and volume, battery, headphones, sleep timer, alarm, bedtimes, light ring, real playing time and most played Tonies. Not yet tested on a real box, feedback is welcome. Nothing changes for first generation boxes.
+
 ## 0.1.2
 
 Die Nachtruhe sagt jetzt, dass man nach dem Umschalten ein Ohr der Box drücken muss. Steht die Umstellung noch aus, fordert die Karte deutlich dazu auf.

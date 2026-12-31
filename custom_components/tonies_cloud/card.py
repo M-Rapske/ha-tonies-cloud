@@ -46,11 +46,13 @@ def loaded(hass: HomeAssistant) -> list[ToniesConfigEntry]:
     return [e for e in hass.config_entries.async_entries(DOMAIN) if e.state is ConfigEntryState.LOADED]
 
 
-def may_control(hass: HomeAssistant, user: User, coordinator: ToniesCoordinator, tonie_id: str) -> bool:
+def may_control(
+    hass: HomeAssistant, user: User, coordinator: ToniesCoordinator, item_id: str, key: str = "chapters"
+) -> bool:
     """People may change a tonie if they may control its entities."""
     if user.is_admin:
         return True
-    entity = er.async_get(hass).async_get_entity_id("sensor", DOMAIN, f"{tonie_id}_chapters")
+    entity = er.async_get(hass).async_get_entity_id("sensor", DOMAIN, f"{item_id}_{key}")
     return entity is not None and user.permissions.check_entity(entity, POLICY_CONTROL)
 
 
@@ -60,16 +62,21 @@ def _entities(hass: HomeAssistant, entry: ToniesConfigEntry) -> dict[str, dict[s
     """Entity ids by item and key, because people may rename entities."""
     result: dict[str, dict[str, str]] = {}
     for entity in er.async_entries_for_config_entry(er.async_get(hass), entry.entry_id):
-        item, _, _ = entity.unique_id.partition(f"_{entity.translation_key}")
+        item, _, rest = entity.unique_id.partition(f"_{entity.translation_key}")
         if entity.disabled_by is None and entity.translation_key:
-            result.setdefault(item, {})[entity.translation_key] = entity.entity_id
+            result.setdefault(item, {})[f"{entity.translation_key}{rest}"] = entity.entity_id
     return result
+
+
+def _figure(c: ToniesCoordinator, box_id: str) -> dict[str, Any] | None:
+    figure = c.figure(box_id)
+    return {**figure, "image": web_image(figure["image"])} if figure else None
 
 
 @callback
 def card_data(hass: HomeAssistant) -> tuple[dict[str, Any], list[dict[str, Any]]]:
     """Return live data and the collection."""
-    data: dict[str, Any] = {"boxes": [], "creatives": [], "households": [], "messages": [], "ok": True}
+    data: dict[str, Any] = {"boxes": [], "creatives": [], "households": [], "messages": [], "ok": True, "played": {}}
     collection: list[dict[str, Any]] = []
     entries = loaded(hass)
     data["configured"], data["loaded"] = bool(hass.config_entries.async_entries(DOMAIN)), bool(entries)
@@ -92,8 +99,14 @@ def card_data(hass: HomeAssistant) -> tuple[dict[str, Any], list[dict[str, Any]]
                 "image": web_image(box.get("frontImageUrl")) or web_image(box.get("imageUrl")),
                 "pending": box.get("settingsApplied") is False, "offline_mode": bool(box.get("offlineMode")),
                 "generation": box.get("generation"), "tracker": c.trackers.get(i),
-                "entities": entities.get(i, {}),
+                "entities": entities.get(i, {}), "live": i in c.live, "figure": _figure(c, i),
+                "bedtimes": [
+                    {"id": b["id"], "name": b.get("name") or "", "sleep": b.get("sleepTime"),
+                     "wake": b.get("wakeupTime"), "days": b.get("days") or []}
+                    for b in c.bedtimes.get(i) or []
+                ],
             })
+        data["played"] |= {k: round(v) for k, v in c.figure_seconds.items()}
         for i, t in c.data["creatives"].items():
             data["creatives"].append({
                 "id": i, "device": devices.get(f"creative_{i}"), "name": t.get("name") or i,

@@ -9,8 +9,9 @@ from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from .content import async_change_chapters
 from .coordinator import ToniesConfigEntry
-from .entity import CreativeEntity, HouseholdEntity, add_dynamic
+from .entity import BoxEntity, CreativeEntity, HouseholdEntity, add_dynamic
 from .logic import sort_chapters
+from .player import async_sleep_now
 
 PARALLEL_UPDATES = 1
 
@@ -23,6 +24,7 @@ async def async_setup_entry(
         entry, async_add_entities,
         creative=lambda i: [Shuffle(c, i, "shuffle"), Clear(c, i, "clear")],
         household=lambda i: [Refresh(c, i, "refresh")],
+        box=lambda i: [Sleep(c, i, "sleep")] if i in c.live else [],
     )
 
 
@@ -41,6 +43,13 @@ class Clear(CreativeEntity, ButtonEntity):
 
     async def async_press(self) -> None:
         await async_change_chapters(self.coordinator, self.item_id, lambda c: [])
+
+
+class Sleep(BoxEntity, ButtonEntity):
+    """Send a Toniebox 2 to sleep. Only a person at the box can wake it up again."""
+
+    async def async_press(self) -> None:
+        await async_sleep_now(self.coordinator, self.item_id)
 
 
 class Refresh(HouseholdEntity, ButtonEntity):

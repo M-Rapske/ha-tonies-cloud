@@ -18,7 +18,11 @@ SETTINGS = {
     "max_headphone_volume": ("maxHeadphoneVolume", VOLUMES),
     "led": ("ledLevel", LED_LEVELS),
     "tap_direction": ("tapDirection", TAP_DIRECTIONS),
+    "skip_direction": ("skippingDirection", TAP_DIRECTIONS),
+    "age_mode": ("ageMode", ["1+", "3+"]),
 }
+
+VOLUME_KEYS = ("max_volume", "max_headphone_volume")
 
 
 async def async_setup_entry(
@@ -31,7 +35,11 @@ async def async_setup_entry(
         led = raw.get("ledLevel") is not None
         keys = ["night_volume", "day_volume", *(["night_led", "day_led"] if led else [])]
         return [
-            *(BoxSetting(c, i, k) for k, (field, _) in SETTINGS.items() if raw.get(field) is not None),
+            *(
+                BoxSetting(c, i, k) for k, (field, _) in SETTINGS.items()
+                # a Toniebox 2 takes any percentage, see number.py
+                if raw.get(field) is not None and not (i in c.live and k in VOLUME_KEYS)
+            ),
             *(ScheduleValue(c, i, k) for k in keys),
         ]
 
@@ -44,7 +52,7 @@ class BoxSetting(BoxEntity, SelectEntity):
     def __init__(self, coordinator: ToniesCoordinator, item_id: str, key: str) -> None:
         super().__init__(coordinator, item_id, key)
         self.field, self._attr_options = SETTINGS[key]
-        if key not in ("max_volume", "max_headphone_volume"):
+        if key not in VOLUME_KEYS:
             self._attr_entity_category = EntityCategory.CONFIG
 
     @property

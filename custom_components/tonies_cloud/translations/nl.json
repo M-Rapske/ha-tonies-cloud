@@ -52,6 +52,12 @@
       },
       "conversion_problem": {
         "name": "Omzetting"
+      },
+      "charging": {
+        "name": "Laadt op"
+      },
+      "headphones": {
+        "name": "Koptelefoon"
       }
     },
     "sensor": {
@@ -93,6 +99,21 @@
       },
       "notifications": {
         "name": "Meldingen"
+      },
+      "played_today": {
+        "name": "Afgespeeld vandaag"
+      },
+      "battery": {
+        "name": "Batterij"
+      },
+      "headphone_battery": {
+        "name": "Batterij koptelefoon"
+      },
+      "current_tonie": {
+        "name": "Huidige Tonie"
+      },
+      "sleep_timer": {
+        "name": "Slaaptimer eindigt"
       }
     },
     "select": {
@@ -140,6 +161,16 @@
           "off": "Uit",
           "unchanged": "Niet wijzigen"
         }
+      },
+      "skip_direction": {
+        "name": "Tik voor volgend hoofdstuk",
+        "state": {
+          "left": "Links",
+          "right": "Rechts"
+        }
+      },
+      "age_mode": {
+        "name": "Leeftijdsmodus"
       }
     },
     "switch": {
@@ -157,11 +188,23 @@
       },
       "private": {
         "name": "Alleen eigen boxen"
+      },
+      "skipping": {
+        "name": "Tikken"
+      },
+      "scrubbing": {
+        "name": "Kantelen"
+      },
+      "bedtime": {
+        "name": "Bedtijd: {name}"
       }
     },
     "text": {
       "name": {
         "name": "Naam"
+      },
+      "bedtime_color": {
+        "name": "Bedtijd: kleur"
       }
     },
     "time": {
@@ -181,6 +224,9 @@
       },
       "refresh": {
         "name": "Nu bijwerken"
+      },
+      "sleep": {
+        "name": "Laten slapen"
       }
     },
     "event": {
@@ -194,6 +240,42 @@
             }
           }
         }
+      },
+      "figure_change": {
+        "name": "Figuurwissel",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "placed": "Geplaatst",
+              "removed": "Weggenomen"
+            }
+          }
+        }
+      }
+    },
+    "number": {
+      "max_volume": {
+        "name": "Maximaal volume"
+      },
+      "max_headphone_volume": {
+        "name": "Maximaal volume koptelefoon"
+      },
+      "light": {
+        "name": "Lichtring"
+      },
+      "bedtime_volume": {
+        "name": "Bedtijd: volume"
+      },
+      "bedtime_headphone_volume": {
+        "name": "Bedtijd: volume koptelefoon"
+      },
+      "bedtime_light": {
+        "name": "Bedtijd: lichtring"
+      }
+    },
+    "media_player": {
+      "player": {
+        "name": "Speler"
       }
     }
   },
@@ -248,6 +330,24 @@
     },
     "feed": {
       "message": "De podcast heeft geen geschikte aflevering."
+    },
+    "no_live": {
+      "message": "Geen liveverbinding met de Toniebox 2."
+    },
+    "asleep": {
+      "message": "De Toniebox slaapt. Alleen op de box zelf kun je haar wekken."
+    },
+    "no_figure": {
+      "message": "Er staat geen Tonie op de Toniebox."
+    },
+    "no_box2": {
+      "message": "Kies een Toniebox 2."
+    },
+    "alarm_range": {
+      "message": "De wekker moet minstens 5 minuten en hoogstens 18 uur vooruit liggen."
+    },
+    "bedtime_incomplete": {
+      "message": "Een nieuwe bedtijd heeft slaaptijd, wektijd en dagen nodig."
     }
   }
 }

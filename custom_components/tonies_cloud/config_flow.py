@@ -26,6 +26,7 @@ from homeassistant.helpers.selector import (
 from .api import ToniesAuthError, ToniesClient, ToniesError
 from .const import CONF_SCAN_INTERVAL, CONF_TRACKERS, DEFAULT_SCAN_MINUTES, DOMAIN
 from .coordinator import ToniesConfigEntry
+from .logic import is_live
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -116,6 +117,8 @@ class ToniesOptionsFlow(OptionsFlow):
         trackers = dict(old.get(CONF_TRACKERS) or {})
         coordinator = getattr(self.config_entry, "runtime_data", None)
         boxes = coordinator.data["boxes"] if coordinator is not None and coordinator.data else {}
+        # A Toniebox 2 tells by itself when it is awake
+        boxes = {i: box for i, box in boxes.items() if not is_live(box)}
         # The form shows a key without translation as it is, so the name of the box is the label.
         names = [box.get("name") or box_id for box_id, box in boxes.items()]
         fields = {

@@ -19,7 +19,11 @@ async def async_setup_entry(
     c = entry.runtime_data
     add_dynamic(
         entry, async_add_entities,
-        box=lambda i: [BoxName(c, i, "name")], creative=lambda i: [CreativeName(c, i, "name")],
+        box=lambda i: [
+            BoxName(c, i, "name"),
+            *([BedtimeColor(c, i, "bedtime_color")] if c.data["boxes"][i].get("bedtimeLightringColor") else []),
+        ],
+        creative=lambda i: [CreativeName(c, i, "name")],
     )
 
 
@@ -34,6 +38,20 @@ class BoxName(BoxEntity, TextEntity):
 
     async def async_set_value(self, value: str) -> None:
         await self.coordinator.async_set_box(self.item_id, name=value)
+
+
+class BedtimeColor(BoxEntity, TextEntity):
+    """Color of the light ring at bedtime, like #ab5f12."""
+
+    _attr_entity_category = EntityCategory.CONFIG
+    _attr_pattern = "#[0-9a-fA-F]{6}"
+
+    @property
+    def native_value(self) -> str | None:
+        return self.item.get("bedtimeLightringColor")
+
+    async def async_set_value(self, value: str) -> None:
+        await self.coordinator.async_set_box(self.item_id, bedtimeLightringColor=value.lower())
 
 
 class CreativeName(CreativeEntity, TextEntity):

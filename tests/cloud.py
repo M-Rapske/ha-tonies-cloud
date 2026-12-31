@@ -30,6 +30,7 @@ class Cloud:
         s.tokens = set()
         s.n = 0
         s.logins = 0
+        s.bedtimes = []
         s.log = []
         s.fail = None
         s.rich = True
@@ -128,12 +129,24 @@ class Cloud:
         if p.startswith("/notifications/"):
             s.notes[0].update(json)
             return Resp(200, s.notes[0])
+        if p.endswith("/bedtime-schedules"):
+            if m == "POST":
+                s.bedtimes.append({"id": f"B{len(s.bedtimes) + 1}", **json})
+            return Resp(200, s.bedtimes)
+        if "/bedtime-schedules/" in p:
+            if m == "DELETE":
+                s.bedtimes = [b for b in s.bedtimes if b["id"] != P[-1]]
+            else:
+                next(b for b in s.bedtimes if b["id"] == P[-1]).update(json)
+            return Resp(204)
+        if p.startswith("/playback-info/"):
+            return Resp(200, {"status": "available", "title": "Gekauft", "chapters": [{"title": "Eins", "seconds": 60}, {"title": "Zwei", "seconds": 90}]})
         if p.endswith("/tonieboxes"):
             return Resp(200, s.boxes)
         if "/tonieboxes/" in p:
-            s.boxes[0].update(json)
-            s.boxes[0]["settingsApplied"] = False
-            return Resp(200, s.boxes[0])
+            box = next(b for b in s.boxes if b["id"] == P[3])
+            box.update(json, settingsApplied=False)
+            return Resp(200, box)
         if p.endswith("/creativetonies"):
             return Resp(200, list(s.creative.values()))
         if p.endswith("/chapters"):
@@ -189,3 +202,12 @@ class Cloud:
                 },
             )
         return Resp(404, {})
+
+V2 = {
+    "id": "BBBB2222", "macAddress": "A0B1C2D3E4F5", "name": "Neue Box", "generation": "tng",
+    "features": ["tngSettings", "onlineState", "sleepTimerAlarm"], "maxVolume": 74, "maxHeadphoneVolume": 60,
+    "lightringBrightness": 80, "bedtimeLightringBrightness": 10, "bedtimeLightringColor": "#ab5f12",
+    "bedtimeMaxVolume": 30, "bedtimeMaxHeadphoneVolume": 30, "skippingEnabled": True, "skippingDirection": "right",
+    "scrubbingEnabled": True, "ageMode": "3+", "settingsApplied": True, "onlineState": "connected",
+    "firmwareVersion": "1.6.28", "timezone": "Europe/Berlin", "imageUrl": "https://cdn.tonies.de/d.png",
+}
