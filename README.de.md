@@ -113,10 +113,13 @@ type: custom:tonies-cloud-card
 |---|---|---|
 | `title` | – | Überschrift |
 | `view` | `overview` | Startansicht der großen Karte: `overview`, `collection` oder `analysis` |
+| `collapsed` | `false` | `true`: Boxen und Abschnitte sind anfangs eingeklappt |
 | `box` | alle | Geräte-ID der Box, nur `tonies-box-card` |
 | `tonie` | erster | Geräte-ID des Kreativ-Tonies, nur `tonies-creative-card` |
 
 Alles lässt sich im visuellen Editor einstellen.
+
+**Einklappen:** Tippe auf den Pfeil an einer Box, an der Nachtruhe oder an einer Überschrift. Jeder Browser merkt sich das für sich. Muss an der Box ein Ohr gedrückt werden, bleibt der Hinweis auch eingeklappt sichtbar.
 
 ## Aktionen
 

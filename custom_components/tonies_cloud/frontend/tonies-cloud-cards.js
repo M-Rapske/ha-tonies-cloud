@@ -1,5 +1,5 @@
 /*! Tonies Cloud Cards | MIT | part of https://github.com/M-Rapske/ha-tonies-cloud */
-const VERSION = "0.2.0";
+const VERSION = "0.3.0";
 const DOMAIN = "tonies_cloud";
 const HOUR = 3600e3, DAY = 24 * HOUR;
 const ACCEPT = "audio/*,.mp3,.m4a,.m4b,.aac,.ogg,.oga,.opus,.flac,.wav,.wma,.aif,.aiff";
@@ -99,6 +99,7 @@ const TEXT = {
   scrubbing: ["Kippen", "Tilting", "Kantelen", "Incliner", "Inclinazione", "Inclinar", "Przechylanie"],
   liveHint: ["Gezählt wird, wie lange die Box wirklich spielt.", "Counts how long the box really plays.", "Telt hoe lang de box echt afspeelt.", "Compte la durée réelle de lecture.", "Conta per quanto la box riproduce davvero.", "Cuenta cuánto tiempo reproduce realmente la caja.", "Liczy, jak długo box naprawdę odtwarza."],
   favorites: ["Meist gehört", "Most played", "Meest beluisterd", "Les plus écoutés", "Più ascoltati", "Más escuchados", "Najczęściej słuchane"],
+  collapsed: ["Abschnitte anfangs einklappen", "Start with collapsed sections", "Secties eerst inklappen", "Replier les sections au départ", "Sezioni inizialmente chiuse", "Secciones plegadas al inicio", "Na początku zwinięte sekcje"],
   more: ["Weitere Einstellungen", "More settings", "Meer instellingen", "Plus de réglages", "Altre impostazioni", "Más ajustes", "Więcej ustawień"],
   less: ["Weniger anzeigen", "Show less", "Minder tonen", "Afficher moins", "Mostra meno", "Mostrar menos", "Pokaż mniej"],
   notes: ["Das fällt auf", "Worth a look", "Dit valt op", "À noter", "Da notare", "A tener en cuenta", "Warto sprawdzić"],
@@ -231,7 +232,11 @@ h2,h3,h4,p { margin:0; } [hidden] { display:none !important; }
 .i { flex:none; width:20px; height:20px; fill:currentColor; } .wrap { padding:20px; }
 .head { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
 h2 { font-size:20px; font-weight:600; line-height:1.25; overflow-wrap:anywhere; } h3 { font-size:16px; font-weight:600; } .sub { color:var(--muted); }
-section { margin-top:28px; } .sechead { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 12px; }
+section { margin-top:28px; } section.shut { margin-top:8px; } section.shut .fold { margin-block:0; }
+.fold { display:flex; align-items:center; gap:6px; min-height:40px; margin:-8px 0 0 -6px; padding:6px 12px 6px 2px; line-height:1.3; border:0; border-radius:20px; background:none; font-size:inherit; font-weight:inherit; text-align:left; overflow-wrap:anywhere; } :is(h2,h3):has(.fold) { min-width:0; } .fold:hover { background:var(--tint); } .fold small { font-size:13px; font-weight:400; color:var(--muted); }
+.chev .i { transition:transform .15s; } .chev[aria-expanded=false] .i { transform:rotate(-90deg); } .fold .i { color:var(--muted); }
+.btop > .chev { align-self:flex-start; margin:-6px -8px 0 -8px; } .btop > .bname { flex:1; } .box.shut { padding:12px 18px; } .box.shut .btop { align-items:center; gap:12px; } .box.shut .bimg { width:48px; height:48px; } .box.shut .bimg .i { width:32px; height:32px; } .box.shut .bname h3 { font-size:16px; } .box.shut .stat { margin-top:0; } .box.shut .btop > .chev { align-self:center; margin:0 -8px 0 0; }
+.split { display:flex; align-items:center; gap:4px; } .split .tog { flex:1; min-width:0; } .split .chev { order:-1; margin-left:-10px; } .sechead { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 12px; }
 .seg { display:inline-flex; flex-wrap:wrap; padding:3px; border-radius:20px; background:var(--tint); }
 .seg button { min-height:36px; padding:0 14px; border:0; border-radius:17px; background:none; }
 .seg button[aria-pressed=true] { background:var(--surface); box-shadow:0 1px 3px rgba(0,0,0,.25); font-weight:600; }
@@ -285,6 +290,11 @@ input[type=time],input[type=text],input[type=search],select { width:100%; min-he
 const Base = globalThis.HTMLElement || class {};
 const uiLang = () => document.querySelector("home-assistant")?.hass?.language || document.documentElement.lang || navigator.language;
 
+/** Folded sections by card type, for example {"overview:creative": true}. */
+let foldedNow = null;
+const folded = () => { if (!foldedNow) { try { foldedNow = JSON.parse(localStorage.getItem(`${DOMAIN}_folded`)) || {}; } catch { foldedNow = {}; } } return foldedNow; };
+const saveFolded = (key, value) => { folded()[key] = value; try { localStorage.setItem(`${DOMAIN}_folded`, JSON.stringify(foldedNow)); } catch { /* private mode: kept until the page closes */ } };
+
 class ToniesCard extends Base {
   /** Which parts a card offers. Overwritten by the smaller cards. */
   static views = ["overview", "collection", "analysis"];
@@ -293,8 +303,8 @@ class ToniesCard extends Base {
     const t = texts[langIndex(uiLang())], views = this.views, schema = [{ name: "title", selector: { text: {} } }];
     const device = (name, ...models) => schema.push({ name, selector: { device: { filter: models.map((model) => ({ integration: DOMAIN, model })) } } });
     if (views.length > 1) schema.push({ name: "view", selector: { select: { mode: "dropdown", options: views.map((value) => ({ value, label: t[value] })) } } });
-    if (views[0] === "box") device("box", "Toniebox", "Toniebox 2"); if (views[0] === "tonie") device("tonie", "Kreativ-Tonie");
-    return { schema, computeLabel: (s) => ({ title: t.title, view: t.view, box: t.box, tonie: t.tonie })[s.name] };
+    if (views[0] === "box") device("box", "Toniebox", "Toniebox 2"); if (views[0] === "tonie") device("tonie", "Kreativ-Tonie"); else schema.push({ name: "collapsed", selector: { boolean: {} } });
+    return { schema, computeLabel: (s) => ({ title: t.title, view: t.view, box: t.box, tonie: t.tonie, collapsed: t.collapsed })[s.name] };
   }
 
   constructor() {
@@ -359,6 +369,18 @@ class ToniesCard extends Base {
   _boxes() { const l = this._data.boxes; return this._config.box ? l.filter((b) => b.device === this._config.box) : l; }
   _creative() { const l = this._data.creatives, one = this.constructor.views[0] === "tonie"; return one ? (this._config.tonie ? l.find((c) => c.device === this._config.tonie) : l[0]) : l.find((c) => c.id === this._tonie); }
 
+  /* ---------- folding ---------- */
+  /** What was folded by hand is kept per browser. Without that the option of the card decides. */
+  _shut(key, byOption = true) { const x = folded()[`${this.constructor.views[0]}:${key}`]; return x ?? (byOption && this._config.collapsed === true); }
+  _fold(key) { const byOption = !key.startsWith("chapters"); saveFolded(`${this.constructor.views[0]}:${key}`, !this._shut(key, byOption)); this._draw(); }
+  _chev(key, shut, label) { return `<button class="sq chev" data-act="fold" data-v="${esc(key)}" data-key="fold-${esc(key)}" aria-expanded="${!shut}" aria-label="${esc(label)}">${icon("down")}</button>`; }
+  _foldHead(key, title, shut, count = "") { return `<button class="fold chev" data-act="fold" data-v="${key}" data-key="fold-${key}" aria-expanded="${!shut}">${icon("down")}<span>${title}</span>${shut && count !== "" ? `<small>${count}</small>` : ""}</button>`; }
+  /** A section whose heading folds it. `side` stands beside the heading while it is open. */
+  _sec(key, title, body, { count = "", side = "", byOption = true, open = false } = {}) {
+    const shut = !open && this._shut(key, byOption);
+    return `<section class="${shut ? "shut" : ""}"><div class="sechead"><h3>${this._foldHead(key, title, shut, count)}</h3>${shut ? "" : side}</div>${shut ? "" : body}</section>`;
+  }
+
   /* ---------- drawing ---------- */
   _draw() {
     if (!this._hass) return;
@@ -373,7 +395,7 @@ class ToniesCard extends Base {
     if (this._figure) { const f = this._collection.find((x) => x.id === this._figure); if (f) return this._patch(this._drawFigure(f)); this._figure = null; }
     if (v === "box" && !this._boxes().length) return msg(this._config.box ? t.gone : t.noBox, this._config.box ? t.goneText : "");
     const title = this._config.title ?? (views.length > 1 ? "Tonies" : v === "collection" ? t.collection : "");
-    if (title || views.length > 1) parts.push(["head", `<div class="head"><h2>${esc(title)}</h2>${views.length > 1 ? this._seg(t.view, views.map((k) => [k, t[k]]), v, "view") : ""}</div>`]);
+    if (title || views.length > 1) parts.push(["head", `<div class="head"><h2>${title && v === "collection" && views.length === 1 ? this._foldHead("figs", esc(title), this._shut("figs")) : esc(title)}</h2>${views.length > 1 ? this._seg(t.view, views.map((k) => [k, t[k]]), v, "view") : ""}</div>`]);
     if (v === "overview" || v === "box") parts.push(...this._drawBoxes(v === "overview")); else if (v === "collection") parts.push(...this._drawCollection()); else parts.push(...this._drawAnalysis());
     this._patch(parts);
     const search = this._wrap.querySelector("[data-search]"), sort = this._wrap.querySelector("[data-sort]"); // both survive a look at a figure
@@ -433,7 +455,7 @@ class ToniesCard extends Base {
     const t = this.t, d = this._data, boxes = this._boxes(), parts = [];
     parts.push(["boxes", boxes.length ? `<div class="boxes">${boxes.map((b) => this._box(b)).join("")}</div>` : `<div class="msg"><b>${t.noBox}</b></div>`]);
     parts.push(["notes", this._notes(all ? null : boxes)]);
-    if (all && d.creatives.length) parts.push(["creative", `<section><h3>${t.creative}</h3><div class="tiles">${d.creatives.map((c) => this._tile(c)).join("")}</div></section>`]);
+    if (all && d.creatives.length) parts.push(["creative", this._sec("creative", t.creative, `<div class="tiles">${d.creatives.map((c) => this._tile(c)).join("")}</div>`, { count: d.creatives.length })]);
     return parts;
   }
   _box(b) {
@@ -441,10 +463,14 @@ class ToniesCard extends Base {
     const today = this._val(b, "awake_today") != null && min >= 1 ? fill(t.todayFor, this._min(min)) : "", power = this._val(b, "battery"), state = !(b.tracker || b.live) || !a ? t.noTracker : !known ? t.noTracker : [awake ? t.awake : t.asleep, today || (!awake && last ? fill(t.lastAwake, this._ago(last)) : ""), power != null ? `${fill(t.battery, `${power} %`)}${this._val(b, "charging") === "on" ? `, ${t.charging}` : ""}` : ""].filter(Boolean).join(" · ");
     const night = this._val(b, "schedule") === "on", nightText = night ? fill(t.nightOn, this._hhmm(this._val(b, "night_start") || "0:0"), this._hhmm(this._val(b, "day_start") || "0:0"), this._val(b, "night_volume")) : t.nightOff;
     const led = [["on", t.on], ["dimmed", t.dimmed], ["off", t.off]], ledS = [["unchanged", t.unchanged], ...led], ctl = (i, label, html) => (html ? `<div class="ctl"><div class="lab">${icon(i)}${label}</div>${html}</div>` : "");
-    return `<article class="box"><div class="btop"><div class="bimg">${this._pic(b.image, "box")}</div><div class="bname"><h3>${esc(b.name)}</h3>${known ? `<button class="stat sub" data-act="info" data-e="${esc(a.entity_id)}" data-key="i-${esc(b.id)}"><span class="dot ${awake ? "on" : ""}"></span>${state}</button>` : `<p class="stat sub">${state}</p>`}</div></div>
+    const shut = this._shut(`box-${b.id}`), brief = this._shut(`night-${b.id}`), from = this._hhmm(this._val(b, "night_start") || "0:0"), to = this._hhmm(this._val(b, "day_start") || "0:0");
+    const ear = !night || b.live ? "" : b.pending ? `<div class="note ear">${icon("alert", "s-warn")}<div role="status"><b>${t.earNow}</b><span>${t.earNowText}</span></div></div>` : shut || brief ? "" : `<div class="note ear">${icon("info", "s-info")}<div><span>${fill(t.earHint, from, to)}</span></div></div>`;
+    const top = `<div class="btop"><div class="bimg">${this._pic(b.image, "box")}</div><div class="bname"><h3>${esc(b.name)}</h3>${known ? `<button class="stat sub" data-act="info" data-e="${esc(a.entity_id)}" data-key="i-${esc(b.id)}"><span class="dot ${awake ? "on" : ""}"></span>${state}</button>` : `<p class="stat sub">${state}</p>`}</div>${this._chev(`box-${b.id}`, shut, b.name)}</div>`;
+    if (shut) return `<article class="box shut">${top}${ear}</article>`;
+    return `<article class="box">${top}
       ${b.live ? this._player(b) + this._sleep(b) + this._range01(b, "max_volume", t.volume, "volume") + this._range01(b, "max_headphone_volume", t.phones, "phones") : ctl("volume", t.volume, this._choice(b, "max_volume", this._vols())) + ctl("phones", t.phones, this._choice(b, "max_headphone_volume", this._vols()))}
-      <div class="lines">${this._toggle(b, "schedule", t.night, nightText)}
-      ${night && !b.live ? `<div class="note ear">${b.pending ? `${icon("alert", "s-warn")}<div role="status"><b>${t.earNow}</b><span>${t.earNowText}</span></div>` : `${icon("info", "s-info")}<div><span>${fill(t.earHint, this._hhmm(this._val(b, "night_start") || "0:0"), this._hhmm(this._val(b, "day_start") || "0:0"))}</span></div>`}</div>` : ""}${night ? `<div class="two">${this._timeField(b, "night_start", t.from)}${this._dropdown(b, "night_volume", t.nightVol, this._vols())}${this._timeField(b, "day_start", t.to)}${this._dropdown(b, "day_volume", t.dayVol, this._vols())}${open ? this._dropdown(b, "night_led", t.ledNight, ledS) + this._dropdown(b, "day_led", t.ledDay, ledS) : ""}</div>${open ? this._toggle(b, "schedule_headphones", t.alsoPhones) : ""}` : ""}
+      <div class="lines">${night ? `<div class="split">${this._toggle(b, "schedule", t.night, nightText)}${this._chev(`night-${b.id}`, brief, t.night)}</div>` : this._toggle(b, "schedule", t.night, nightText)}
+      ${ear}${night && !brief ? `<div class="two">${this._timeField(b, "night_start", t.from)}${this._dropdown(b, "night_volume", t.nightVol, this._vols())}${this._timeField(b, "day_start", t.to)}${this._dropdown(b, "day_volume", t.dayVol, this._vols())}${open ? this._dropdown(b, "night_led", t.ledNight, ledS) + this._dropdown(b, "day_led", t.ledDay, ledS) : ""}</div>${open ? this._toggle(b, "schedule_headphones", t.alsoPhones) : ""}` : ""}
       ${open ? `${this._toggle(b, "tap_and_tilt", t.tap, t.tapSub)}${this._toggle(b, "skipping", t.skipping)}${this._toggle(b, "scrubbing", t.scrubbing)}${this._st(b, "tap_direction") ? `<div class="ctl" style="padding-bottom:16px;margin-top:0;padding-top:12px"><div class="lab">${t.tapDir}</div>${this._choice(b, "tap_direction", [["left", t.left], ["right", t.right]])}</div>` : ""}` : ""}</div>
       ${open && b.live ? `${this._range01(b, "light", t.light, "light")}<h4 style="margin-top:20px;font-size:14px">${t.bedtime}</h4>${this._range01(b, "bedtime_volume", t.volume)}${this._range01(b, "bedtime_headphone_volume", t.phones)}${this._range01(b, "bedtime_light", t.light)}${b.bedtimes.length ? `<h4 style="margin-top:20px;font-size:14px">${t.bedtimes}</h4><div class="lines" style="margin-top:6px">${b.bedtimes.map((x) => this._toggle(b, `bedtime_${x.id}`, esc(x.name), [x.sleep, x.wake].filter(Boolean).map((v) => this._hhmm(v)).join(" – "))).join("")}</div>` : ""}` : ""}
       ${open ? ctl("light", t.led, this._choice(b, "led", led)) : ""}<button class="link" data-act="more" data-v="${esc(b.id)}" data-key="m-${esc(b.id)}" aria-expanded="${open}">${open ? t.less : t.more}</button></article>`;
@@ -464,7 +490,7 @@ class ToniesCard extends Base {
       }
       d.messages.slice(0, 5).forEach((m, i, a) => add("info", "mail", esc(m.text), Number.isFinite(Date.parse(m.time)) ? this._ago(Date.parse(m.time)) : "", i === a.length - 1 ? `<br><button class="link" data-act="read" data-key="read">${t.readAll}</button>` : ""));
     }
-    return l.length ? `<section><h3>${t.notes}</h3><ul class="notes">${l.join("")}</ul></section>` : "";
+    return l.length ? this._sec("notes", t.notes, `<ul class="notes">${l.join("")}</ul>`, { count: l.length }) : "";
   }
   _fill(c) { const all = (c.seconds || 0) + (c.left || 0) || 5400; return Math.min(100, ((c.seconds || 0) / all) * 100).toFixed(1); }
   _sum(c) { const t = this.t; return c.converting ? t.converting : c.chapters.length ? `${this._count(c.chapters.length)} · ${fill(t.freeMin, this._min((c.left || 0) / 60))}` : t.empty; }
@@ -488,7 +514,7 @@ class ToniesCard extends Base {
         : c.chapters.map((x, i) => `<li><span class="no">${i + 1}</span><span class="tt">${esc(x.title)}</span><em>${x.converting ? icon("sync") : this._len(x.seconds)}</em></li>`);
       const tools = dr ? `<div class="row-btn"><button class="btn main" data-act="save" data-key="save" ${this._saving ? "disabled" : ""}>${t.save}</button><button class="btn" data-act="cancel" data-key="cancel">${t.cancel}</button></div>`
         : `<div class="row-btn"><button class="btn" data-act="svc" data-v="random" data-key="random" ${c.chapters.length < 2 ? "disabled" : ""}>${t.shuffle}</button><button class="btn" data-act="svc" data-v="title" data-key="title" ${c.chapters.length < 2 ? "disabled" : ""}>${t.sortAz}</button><button class="btn danger" data-act="clear" data-key="clear">${this._sure ? t.sure : t.clear}</button>${this._sure ? `<button class="btn" data-act="unsure" data-key="unsure">${t.cancel}</button>` : ""}</div>`;
-      parts.push(["chapters", `<section><div class="sechead"><h3>${this._count(c.chapters.length)}</h3>${dr ? "" : `<button class="link" data-act="edit" data-key="edit">${t.edit}</button>`}</div><ol class="list">${list.join("")}</ol>${tools}</section>`]);
+      parts.push(["chapters", this._sec("chapters", this._count(c.chapters.length), `<ol class="list">${list.join("")}</ol>${tools}`, { byOption: false, open: Boolean(dr), side: dr ? "" : `<button class="link" data-act="edit" data-key="edit">${t.edit}</button>` })]);
     }
     if (!dr) parts.push(["opts", `<section><div class="lines" style="margin-top:0">${this._toggle(c, "live", t.live)}${this._toggle(c, "private", t.priv)}</div></section>`]);
     return parts;
@@ -505,15 +531,16 @@ class ToniesCard extends Base {
     const t = this.t, all = this._collection;
     if (!all.length) return [["none", `<div class="msg"><b>${this._data.households.some((h) => h.collection_ok) ? t.nothing : t.noColl}</b></div>`]];
     const l = this._found(), hours = all.reduce((s, x) => s + x.seconds, 0) / 3600, show = l.slice(0, this._limit);
+    const shut = this.constructor.views.length === 1 && this._config.title !== "" && this._shut("figs");
     return [["sum", `<p class="sub" style="margin-top:4px">${fill(t.figures, this._n(all.length))}${hours >= 1 ? ` · ${this._n(hours)} h` : ""}</p>`],
-      ["tools", `<div class="tools"><input type="search" data-search placeholder="${t.search}" aria-label="${t.search}"><select data-sort aria-label="${t.sort}">${["bySeries", "byTitle", "byNew", "byLong"].map((k) => `<option value="${k}">${t[k]}</option>`).join("")}</select><button class="btn" data-act="random" data-key="rnd">${icon("dice")}${t.pickOne}</button></div>`],
-      ["figs", l.length ? `<div class="figs">${show.map((x) => `<button class="fig" data-act="figure" data-v="${esc(x.id)}" data-key="f-${esc(x.id)}">${this._isNew(x) ? `<span class="tag">${t.isNew}</span>` : ""}${x.locked ? icon("lock", "lk") : ""}<span class="pic">${this._pic(x.image, "figure")}</span><b>${esc(x.title)}</b>${x.series && x.series !== x.title ? `<small>${esc(x.series)}</small>` : ""}</button>`).join("")}</div>${l.length > show.length ? `<div class="row-btn"><button class="btn" data-act="all" data-key="all">${fill(t.showAll, this._n(l.length))}</button></div>` : ""}` : `<div class="msg"><b>${t.nothing}</b></div>`]];
+      ["tools", shut ? "" : `<div class="tools"><input type="search" data-search placeholder="${t.search}" aria-label="${t.search}"><select data-sort aria-label="${t.sort}">${["bySeries", "byTitle", "byNew", "byLong"].map((k) => `<option value="${k}">${t[k]}</option>`).join("")}</select><button class="btn" data-act="random" data-key="rnd">${icon("dice")}${t.pickOne}</button></div>`],
+      ["figs", shut ? "" : l.length ? `<div class="figs">${show.map((x) => `<button class="fig" data-act="figure" data-v="${esc(x.id)}" data-key="f-${esc(x.id)}">${this._isNew(x) ? `<span class="tag">${t.isNew}</span>` : ""}${x.locked ? icon("lock", "lk") : ""}<span class="pic">${this._pic(x.image, "figure")}</span><b>${esc(x.title)}</b>${x.series && x.series !== x.title ? `<small>${esc(x.series)}</small>` : ""}</button>`).join("")}</div>${l.length > show.length ? `<div class="row-btn"><button class="btn" data-act="all" data-key="all">${fill(t.showAll, this._n(l.length))}</button></div>` : ""}` : `<div class="msg"><b>${t.nothing}</b></div>`]];
   }
   _drawFigure(x) {
     const t = this.t, sub = [x.series !== x.title ? esc(x.series) : "", x.seconds ? this._min(x.seconds / 60) : "", esc(x.language)].filter(Boolean).join(" · ");
     return [["ftop", `<div class="sechead"><button class="crumb" data-act="back" data-key="back">${icon("back")}${t.back}</button><button class="btn" data-act="random" data-key="rnd">${icon("dice")}${t.pickOne}</button></div><div class="big"><div class="pic">${this._pic(x.image, "figure")}</div><div><h2>${esc(x.title)}</h2><p class="sub">${sub}</p>${x.seen ? `<p class="sub">${fill(t.newSince, this._date(Date.parse(x.seen), { day: "numeric", month: "long", year: "numeric" }))}</p>` : ""}</div></div>`],
       ["fopt", `<div class="lines">${this._hass.user?.is_admin === false ? "" : `<button class="tog" role="switch" data-act="lock" data-v="${esc(x.id)}" data-key="lock" aria-checked="${x.locked}"><span><b>${t.lockIt}</b><small>${t.lockSub}</small></span><span class="sw"></span></button>`}${x.tune ? `<div class="note" style="padding:12px 0">${icon("info", "s-info")}<div><b>${t.tuneOn}</b><span>${esc(x.tune)}</span><br><button class="link" data-act="untune" data-v="${esc(x.id)}" data-key="untune">${t.removeTune}</button></div></div>` : ""}</div>`],
-      ["fchap", x.chapters.length ? `<section><h3>${this._count(x.chapters.length)}</h3><ol class="list">${x.chapters.map((c, i) => `<li><span class="no">${i + 1}</span><span class="tt">${esc(c.title)}</span><em>${c.seconds ? this._len(c.seconds) : ""}</em></li>`).join("")}</ol></section>` : ""]];
+      ["fchap", x.chapters.length ? this._sec("chapters", this._count(x.chapters.length), `<ol class="list">${x.chapters.map((c, i) => `<li><span class="no">${i + 1}</span><span class="tt">${esc(c.title)}</span><em>${c.seconds ? this._len(c.seconds) : ""}</em></li>`).join("")}</ol>`, { byOption: false }) : ""]];
   }
 
   /* ---------- analysis ---------- */
@@ -521,7 +548,7 @@ class ToniesCard extends Base {
     const t = this.t, boxes = this._boxes(), b = boxes.find((x) => x.id === this._anBox) || boxes[0], parts = [];
     if (b) {
       if (boxes.length > 1) parts.push(["pick", `<div class="pick">${this._seg(t.box, boxes.map((x) => [x.id, esc(x.name)]), b.id, "anbox")}</div>`]);
-      if (!b.tracker && !b.live) parts.push(["use", `<section><h3>${t.usage}: ${esc(b.name)}</h3><p class="hint">${t.trackerHint}</p><button class="link" data-act="options" data-key="options">${t.openOptions}</button></section>`]);
+      if (!b.tracker && !b.live) parts.push(["use", this._sec("usage", `${t.usage}: ${esc(b.name)}`, `<p class="hint">${t.trackerHint}</p><button class="link" data-act="options" data-key="options">${t.openOptions}</button>`)]);
       else parts.push(["use", this._usage(b)]);
     }
     const fav = this._favorites(); if (fav) parts.push(["fav", fav]);
@@ -538,11 +565,11 @@ class ToniesCard extends Base {
     return next;
   }
   _usage(b) {
-    const t = this.t, n = this._range, slot = this._load(b), head = `<div class="sechead"><h3>${b.live ? t.playTime : t.usage}: ${esc(b.name)}</h3>${this._seg(t.range, [[7, t.d7], [30, t.d30], [365, t.d365]], n, "range")}</div>`;
-    if (!slot?.rows) return `<section>${head}<p class="load">${t.loading}</p></section>`;
+    const t = this.t, n = this._range, slot = this._load(b), sec = (body) => this._sec("usage", `${b.live ? t.playTime : t.usage}: ${esc(b.name)}`, body, { side: this._seg(t.range, [[7, t.d7], [30, t.d30], [365, t.d365]], n, "range") });
+    if (!slot?.rows) return sec(`<p class="load">${t.loading}</p>`);
     const all = sumUsage(slot.rows, this._zone).days, keys = lastDays(n * 2, this._zone), old = keys.slice(0, n), now = keys.slice(n), today = now.at(-1), live = Number(this._val(b, b.live ? "played_today" : "awake_today") ?? NaN);
     if (Number.isFinite(live)) all.set(today, Math.max(live, all.get(today) || 0)); // statistics lag behind by up to an hour
-    const first = [...all.keys()].sort()[0]; if (!first || !slot.rows.length) return `<section>${head}<p class="load">${t.noHist}</p></section>`;
+    const first = [...all.keys()].sort()[0]; if (!first || !slot.rows.length) return sec(`<p class="load">${t.noHist}</p>`);
     const days = now.filter((k) => k >= first), vals = days.map((k) => all.get(k) || 0), sum = vals.reduce((a, x) => a + x, 0), avg = sum / days.length, best = Math.max(...vals), activeN = vals.filter((v) => v >= 5).length;
     const prev = first <= old[0] ? old.reduce((a, k) => a + (all.get(k) || 0), 0) / n : null, diff = prev >= 1 ? Math.round((avg / prev - 1) * 100) : null, fact = (a, x, c = "", cls = "") => `<div class="fact"><span>${a}</span><b class="${cls}">${x}</b><small>${c}</small></div>`;
     const facts = `<div class="facts">${fact(t.perDay, this._min(avg), diff == null ? "" : fill(t.before, `${diff > 0 ? "+" : diff < 0 ? "−" : "±"}${Math.abs(diff)} %`))}${fact(t.total, this._min(sum))}${fact(t.longest, this._min(best), best ? this._dayText(days[vals.indexOf(best)]) : "")}${fact(t.active, this._n(activeN), fill(t.ofDays, this._n(days.length)))}</div>`;
@@ -554,18 +581,18 @@ class ToniesCard extends Base {
     // heat map
     const from = Date.now() - n * DAY, { grid } = sumUsage(slot.rows.filter((r) => r.start >= from), this._zone), weeks = Array(7).fill(0); for (const k of days) weeks[(new Date(`${k}T12:00:00Z`).getUTCDay() + 6) % 7]++;
     const cell = grid.map((r, d) => r.map((v) => (weeks[d] ? v / weeks[d] : 0))), peak = Math.max(...cell.flat()), lim = [0.25, 0.5, 0.75].map((q) => q * peak), cls = (v) => (v < 0.5 ? "" : `h${lim.filter((x) => v > x).length}`), names = Array.from({ length: 7 }, (_, i) => this._dayText(`2024-01-0${i + 1}`, { weekday: "short" }));
-    const heat = peak >= 1 ? `<section><h3>${t.hours}</h3><p class="sub">${t.hoursSub}</p><div class="heat" role="img" aria-label="${t.hours}">${cell.map((r, d) => `<span>${names[d]}</span>${r.map((v, h) => `<i class="${cls(v)}" title="${names[d]} ${h}–${h + 1}: ${Math.round(v)} min"></i>`).join("")}`).join("")}<span></span>${Array.from({ length: 24 }, (_, h) => `<span class="hr">${h % 6 ? "" : h}</span>`).join("")}</div><div class="legend">${[0, ...lim].map((v, i) => `<span><i style="background:var(--h${i})"></i>${i ? ">" : "≤"} ${this._n(i ? v : lim[0], peak < 8 ? 1 : 0)} min</span>`).join("")}</div></section>` : "";
-    return `<section>${head}${facts}${chart}<p class="hint">${b.live ? t.liveHint : t.usageHint}</p></section>${heat}`;
+    const heat = peak >= 1 ? this._sec("hours", t.hours, `<p class="sub">${t.hoursSub}</p><div class="heat" role="img" aria-label="${t.hours}">${cell.map((r, d) => `<span>${names[d]}</span>${r.map((v, h) => `<i class="${cls(v)}" title="${names[d]} ${h}–${h + 1}: ${Math.round(v)} min"></i>`).join("")}`).join("")}<span></span>${Array.from({ length: 24 }, (_, h) => `<span class="hr">${h % 6 ? "" : h}</span>`).join("")}</div><div class="legend">${[0, ...lim].map((v, i) => `<span><i style="background:var(--h${i})"></i>${i ? ">" : "≤"} ${this._n(i ? v : lim[0], peak < 8 ? 1 : 0)} min</span>`).join("")}</div>`) : "";
+    return sec(`${facts}${chart}<p class="hint">${b.live ? t.liveHint : t.usageHint}</p>`) + heat;
   }
   _favorites() {
     const all = [...this._collection, ...this._data.creatives.map((c) => ({ ...c, title: c.name }))], top = Object.entries(this._data.played).map(([id, s]) => [all.find((x) => x.id === id), s]).filter(([x, s]) => x && s >= 60).sort((a, b) => b[1] - a[1]).slice(0, 6);
-    return top.length ? `<section><h3>${this.t.favorites}</h3><div class="rank">${top.map(([x, s]) => `<div class="fav"><span class="pic">${this._pic(x.image, "figure")}</span><div><dt style="display:flex"><b>${esc(x.title)}</b><span>${this._min(s / 60)}</span></dt><span class="meter"><i style="width:${((s / top[0][1]) * 100).toFixed(1)}%"></i></span></div></div>`).join("")}</div></section>` : "";
+    return top.length ? this._sec("fav", this.t.favorites, `<div class="rank">${top.map(([x, s]) => `<div class="fav"><span class="pic">${this._pic(x.image, "figure")}</span><div><dt style="display:flex"><b>${esc(x.title)}</b><span>${this._min(s / 60)}</span></dt><span class="meter"><i style="width:${((s / top[0][1]) * 100).toFixed(1)}%"></i></span></div></div>`).join("")}</div>`) : "";
   }
   _collectionFacts() {
     const t = this.t, l = this._collection, secs = l.reduce((a, x) => a + x.seconds, 0), by = new Map(), long = [...l].sort((a, b) => b.seconds - a.seconds)[0], fresh = l.filter((x) => x.seen && Date.now() - Date.parse(x.seen) < 365 * DAY).length;
     for (const x of l) if (x.series) by.set(x.series, (by.get(x.series) || 0) + 1);
     const top = [...by].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 6), max = top[0]?.[1] || 1, fact = (a, x, c = "", cls = "") => `<div class="fact"><span>${a}</span><b class="${cls}">${x}</b><small>${c}</small></div>`;
-    return `<section><h3>${t.collection}</h3><div class="facts">${fact("Tonies", this._n(l.length))}${secs ? fact(t.playTime, `${this._n(secs / 3600)} h`) + fact(t.longestTonie, esc(long.title), this._min(long.seconds / 60), "txt") : ""}${fact(t.since, this._n(fresh))}</div></section>${top.length ? `<section><h3>${t.series}</h3><dl class="rank">${top.map(([n, c]) => `<div><dt><b>${esc(n)}</b><span>${this._n(c)}</span></dt><dd><span class="meter"><i style="width:${((c / max) * 100).toFixed(1)}%"></i></span></dd></div>`).join("")}</dl></section>` : ""}`;
+    return this._sec("coll", t.collection, `<div class="facts">${fact("Tonies", this._n(l.length))}${secs ? fact(t.playTime, `${this._n(secs / 3600)} h`) + fact(t.longestTonie, esc(long.title), this._min(long.seconds / 60), "txt") : ""}${fact(t.since, this._n(fresh))}</div>`) + (top.length ? this._sec("series", t.series, `<dl class="rank">${top.map(([n, c]) => `<div><dt><b>${esc(n)}</b><span>${this._n(c)}</span></dt><dd><span class="meter"><i style="width:${((c / max) * 100).toFixed(1)}%"></i></span></dd></div>`).join("")}</dl>`) : "");
   }
   _hover(e) {
     const el = e.target.closest?.("[data-bar]"); if (!el) return; const x = this._bars?.[el.dataset.bar], r = this._wrap.querySelector("[data-read]"); if (!x || !r) return;
@@ -593,6 +620,7 @@ class ToniesCard extends Base {
       case "press": return this._hass.callService("button", "press", { entity_id: id }).catch(() => {});
       case "timer": return this._call("sleep_timer", { device_id: el.dataset.id, minutes: Number(v) });
       case "info": return this.dispatchEvent(new CustomEvent("hass-more-info", { bubbles: true, composed: true, detail: { entityId: id } }));
+      case "fold": return this._fold(v);
       case "more": this._open.has(v) ? this._open.delete(v) : this._open.add(v); return this._draw();
       case "read": return this._call("read_messages", {});
       case "tonie": this._reset(); this._tonie = v; return this._go("back");

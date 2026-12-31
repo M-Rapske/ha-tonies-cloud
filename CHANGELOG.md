@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0
+
+Boxen, Nachtruhe und alle Abschnitte der Karten lassen sich einklappen. Der Browser merkt sich den Zustand. Mit der neuen Option `collapsed` startet eine Karte eingeklappt.
+
+Boxes, night mode and all sections of the cards can be collapsed. The browser remembers it. With the new option `collapsed` a card starts collapsed.
+
 ## 0.2.0
 
 Unterstützung für die Toniebox 2: Player mit aufgestelltem Tonie, Kapitel und Lautstärke, Akku, Kopfhörer, Schlaftimer, Wecker, Schlafenszeiten, Lichtring, echte Spielzeit und meistgehörte Tonies. Noch nicht an einer echten Box getestet, Rückmeldungen sind willkommen. Für Boxen der ersten Generation ändert sich nichts.

@@ -113,10 +113,13 @@ type: custom:tonies-cloud-card
 |---|---|---|
 | `title` | – | Heading |
 | `view` | `overview` | Start view of the large card: `overview`, `collection` or `analysis` |
+| `collapsed` | `false` | `true`: boxes and sections start collapsed |
 | `box` | all | Device id of the box, `tonies-box-card` only |
 | `tonie` | first | Device id of the Creative Tonie, `tonies-creative-card` only |
 
 Everything can be set in the visual editor.
+
+**Collapsing:** tap the arrow at a box, at the night mode or at a heading. Every browser remembers this for itself. If an ear has to be pressed, the hint stays visible even when the box is collapsed.
 
 ## Actions
 
