@@ -207,6 +207,8 @@ async def test_live_box(hass, cloud, live, caplog):
     await live.say("online-state", {"onlineState": "connected"})
     await live.say("metrics/battery", {"percent": 81, "status": "discharging"})
     await live.say("volume/state", {"level": 6})
+    # the first report only tells what is already on the box and is no event
+    await live.say("playback/state", {"tonie": None})
     await live.say("playback/state", {
         "tonie": "T5", "chapter": 1, "paused": False, "chapterUntilMs": (time.time() + 60) * 1000,
         "chapterDuration": 90, "contentVersion": 7,
