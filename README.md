@@ -77,7 +77,13 @@ Without HACS: copy `custom_components/tonies_cloud` to `/config/custom_component
 
 ### What a first generation box cannot do
 
-For these boxes the cloud does not tell which Tonie is on the box, what is playing or how full the battery is. Playback cannot be controlled either. That takes a Toniebox 2 or [TeddyCloud](https://github.com/toniebox-reverse-engineering/teddycloud). A Toniebox 2 only shows basic settings here and is untested.
+For these boxes the cloud does not tell which Tonie is on the box, what is playing or how full the battery is. Playback cannot be controlled either. That takes a Toniebox 2 or [TeddyCloud](https://github.com/toniebox-reverse-engineering/teddycloud).
+
+### Toniebox 2: feedback wanted
+
+I do not own a Toniebox 2, so it is **untested** here. It should show up with the basic settings the cloud provides in the same way as for the first generation. Some settings may be missing or show no value. Playback, the current Tonie and the battery are not included. Creative Tonies and the collection do not depend on the box.
+
+Do you have a Toniebox 2? Then your feedback helps a lot: [open an issue](https://github.com/M-Rapske/ha-tonies-cloud/issues/new?title=Toniebox%202%3A%20) and tell me what works and what is missing. Ideally attach the diagnostics file (**Devices & services → Tonies Cloud → ⋮ → Download diagnostics**). The integration does not write passwords, names or MAC addresses into it. Please have a quick look before you publish it anyway.
 
 ## Cards
 

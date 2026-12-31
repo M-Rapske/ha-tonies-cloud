@@ -77,7 +77,13 @@ Ohne HACS: `custom_components/tonies_cloud` nach `/config/custom_components/` ko
 
 ### Was mit einer Box der ersten Generation nicht geht
 
-Die Cloud verrät bei diesen Boxen nicht, welcher Tonie gerade steht, was läuft und wie voll der Akku ist. Fernsteuern lässt sich die Wiedergabe auch nicht. Dafür braucht es eine Toniebox 2 oder [TeddyCloud](https://github.com/toniebox-reverse-engineering/teddycloud). Eine Toniebox 2 erscheint in dieser Integration nur mit den Grundeinstellungen und ist nicht getestet.
+Die Cloud verrät bei diesen Boxen nicht, welcher Tonie gerade steht, was läuft und wie voll der Akku ist. Fernsteuern lässt sich die Wiedergabe auch nicht. Dafür braucht es eine Toniebox 2 oder [TeddyCloud](https://github.com/toniebox-reverse-engineering/teddycloud).
+
+### Toniebox 2: Rückmeldungen gesucht
+
+Ich habe selbst keine Toniebox 2, deshalb ist sie hier **nicht getestet**. Sie sollte mit den Grundeinstellungen erscheinen, die die Cloud wie bei der ersten Generation liefert. Manche Einstellungen können fehlen oder keinen Wert anzeigen. Wiedergabe, aufgestellter Tonie und Akku sind nicht eingebaut. Kreativ-Tonies und Sammlung hängen nicht von der Box ab.
+
+Du hast eine Toniebox 2? Dann hilft mir deine Rückmeldung sehr: [Issue öffnen](https://github.com/M-Rapske/ha-tonies-cloud/issues/new?title=Toniebox%202%3A%20) und kurz schreiben, was funktioniert und was fehlt. Am besten hängst du die Diagnosedatei an (**Geräte & Dienste → Tonies Cloud → ⋮ → Diagnose herunterladen**). Die Integration schreibt weder Passwort noch Namen oder MAC-Adressen hinein. Schau trotzdem kurz hinein, bevor du sie veröffentlichst.
 
 ## Karten
 
