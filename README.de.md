@@ -6,7 +6,7 @@
 </p>
 
 <p align="center">
-  <a href="https://hacs.xyz"><img src="https://img.shields.io/badge/HACS-Custom-41BDF5.svg" alt="HACS"></a>
+  <a href="https://hacs.xyz"><img src="https://img.shields.io/badge/HACS-Default-41BDF5.svg" alt="HACS"></a>
   <a href="https://github.com/M-Rapske/ha-tonies-cloud/releases"><img src="https://img.shields.io/github/v/release/M-Rapske/ha-tonies-cloud" alt="Release"></a>
   <a href="https://github.com/M-Rapske/ha-tonies-cloud/actions/workflows/validate.yml"><img src="https://github.com/M-Rapske/ha-tonies-cloud/actions/workflows/validate.yml/badge.svg" alt="Validate"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-yellow.svg" alt="MIT"></a>
@@ -38,8 +38,6 @@ Alle Bilder zeigen erfundene Beispieldaten.
 
 1. **HACS** öffnen und nach **Tonies Cloud** suchen.
 2. Herunterladen und Home Assistant neu starten.
-
-Noch nicht in der Suche? Dann füge `https://github.com/M-Rapske/ha-tonies-cloud` unter **HACS → ⋮ → Benutzerdefinierte Repositories** mit Typ **Integration** hinzu.
 
 Ohne HACS: `custom_components/tonies_cloud` nach `/config/custom_components/` kopieren und neu starten.
 
