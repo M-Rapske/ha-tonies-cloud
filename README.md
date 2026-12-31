@@ -36,9 +36,10 @@ All pictures show invented example data.
 
 [![HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=M-Rapske&repository=ha-tonies-cloud&category=integration)
 
-1. Open **HACS → ⋮ → Custom repositories**.
-2. Add `https://github.com/M-Rapske/ha-tonies-cloud` with type **Integration**.
-3. Download **Tonies Cloud** and restart Home Assistant.
+1. Open **HACS** and search for **Tonies Cloud**.
+2. Download it and restart Home Assistant.
+
+Not in the search yet? Then add `https://github.com/M-Rapske/ha-tonies-cloud` under **HACS → ⋮ → Custom repositories** with type **Integration**.
 
 Without HACS: copy `custom_components/tonies_cloud` to `/config/custom_components/` and restart.
 
@@ -135,6 +136,8 @@ Everything can be set in the visual editor.
 | `save_bedtime`, `delete_bedtime` | Bedtimes, Toniebox 2 only |
 | `get_collection` | Returns the collection |
 | `read_messages`, `refresh` | Mark messages as read, load everything again |
+
+Only administrators may call `load_podcast` and use addresses in `add_audio`, because Home Assistant requests the address itself. Automations with their own trigger are not affected.
 
 Example: the three latest episodes of a podcast every morning.
 

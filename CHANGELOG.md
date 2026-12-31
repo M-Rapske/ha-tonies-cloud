@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.1
+
+`load_podcast` und Internetadressen in `add_audio` sind jetzt Administratoren vorbehalten, weil Home Assistant diese Adressen selbst abruft. Hochladen über die Karten und Automationen mit eigenem Auslöser funktionieren wie bisher. Die Bibliothek für die Toniebox 2 bremst den Start nicht mehr.
+
+`load_podcast` and addresses in `add_audio` are now for administrators only, because Home Assistant requests these addresses itself. Uploads with the cards and automations with their own trigger work as before. The library for the Toniebox 2 no longer blocks the start.
+
 ## 0.3.0
 
 Boxen, Nachtruhe und alle Abschnitte der Karten lassen sich einklappen. Der Browser merkt sich den Zustand. Mit der neuen Option `collapsed` startet eine Karte eingeklappt.

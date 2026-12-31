@@ -36,9 +36,10 @@ Alle Bilder zeigen erfundene Beispieldaten.
 
 [![HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=M-Rapske&repository=ha-tonies-cloud&category=integration)
 
-1. **HACS → ⋮ → Benutzerdefinierte Repositories** öffnen.
-2. `https://github.com/M-Rapske/ha-tonies-cloud` mit Typ **Integration** hinzufügen.
-3. **Tonies Cloud** herunterladen und Home Assistant neu starten.
+1. **HACS** öffnen und nach **Tonies Cloud** suchen.
+2. Herunterladen und Home Assistant neu starten.
+
+Noch nicht in der Suche? Dann füge `https://github.com/M-Rapske/ha-tonies-cloud` unter **HACS → ⋮ → Benutzerdefinierte Repositories** mit Typ **Integration** hinzu.
 
 Ohne HACS: `custom_components/tonies_cloud` nach `/config/custom_components/` kopieren und neu starten.
 
@@ -135,6 +136,8 @@ Alles lässt sich im visuellen Editor einstellen.
 | `save_bedtime`, `delete_bedtime` | Schlafenszeiten, nur Toniebox 2 |
 | `get_collection` | Sammlung als Antwort |
 | `read_messages`, `refresh` | Mitteilungen lesen, alles neu laden |
+
+`load_podcast` und Internetadressen in `add_audio` dürfen nur Administratoren aufrufen, weil Home Assistant die Adresse selbst abruft. Automationen mit eigenem Auslöser sind davon nicht betroffen.
 
 Beispiel: Jeden Morgen die drei neuesten Folgen eines Podcasts.
 

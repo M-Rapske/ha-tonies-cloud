@@ -7,7 +7,8 @@ from unittest.mock import patch
 import aiomqtt
 import pytest
 from homeassistant import config_entries
-from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
+from homeassistant.core import Context
+from homeassistant.exceptions import HomeAssistantError, ServiceValidationError, Unauthorized
 from homeassistant.helpers import device_registry as dr
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
@@ -77,6 +78,48 @@ async def test_chapters(hass, cloud, entry, tmp_path):
     (tmp_path / "a.mp3").write_bytes(b"x")
     hass.config.allowlist_external_dirs = {str(tmp_path)}
     assert await call("add_audio", path=str(tmp_path / "a.mp3"), title="Lied") == ["Teil 10", "Neu", "Lied"]
+
+
+async def test_addresses_are_for_admins(hass, cloud, entry, tmp_path):
+    device = next(
+        d for d in dr.async_entries_for_config_entry(dr.async_get(hass), entry.entry_id)
+        if (DOMAIN, "creative_C1") in d.identifiers
+    )
+    await hass.auth.async_create_user("Owner", group_ids=["system-admin"])
+    admin = await hass.auth.async_create_user("Admin", group_ids=["system-admin"])
+    user = await hass.auth.async_create_user("User", group_ids=["system-users"])
+    assert admin.is_admin and not user.is_admin
+    address = "http://192.168.1.1/a.mp3"
+    calls = [
+        ("add_audio", {"url": address}), ("add_audio", {"media": address}),
+        ("add_audio", {"media": {"media_content_id": address}}), ("load_podcast", {"feed_url": address}),
+    ]
+
+    async def call(name, data, context):
+        await hass.services.async_call(
+            DOMAIN, name, {"device_id": device.id, **data}, blocking=True, context=context
+        )
+
+    with (
+        patch("custom_components.tonies_cloud.content.async_download", side_effect=ValueError("fetched")) as load,
+        patch("custom_components.tonies_cloud.services.async_load_podcast", return_value=[]) as podcast,
+    ):
+        for name, data in calls:
+            with pytest.raises(Unauthorized):
+                await call(name, data, Context(user_id=user.id))
+        assert not load.called and not podcast.called
+        for context in (Context(user_id=admin.id), Context()):  # without a user: an automation
+            for name, data in calls[:3]:
+                with pytest.raises(ValueError, match="fetched"):
+                    await call(name, data, context)
+            await call(*calls[3], context)
+        assert (load.call_count, podcast.call_count) == (6, 2)
+
+    # what does not need an address still works for everyone
+    (tmp_path / "a.mp3").write_bytes(b"x")
+    hass.config.allowlist_external_dirs = {str(tmp_path)}
+    await call("add_audio", {"path": str(tmp_path / "a.mp3"), "title": "Lied"}, Context(user_id=user.id))
+    assert cloud.creative["C1"]["chapters"][-1]["title"] == "Lied"
 
 
 async def test_card_and_upload(hass, cloud, entry, hass_client, hass_ws_client):

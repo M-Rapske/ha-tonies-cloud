@@ -6,7 +6,7 @@ import asyncio
 from collections.abc import Callable
 from datetime import datetime, timedelta
 import logging
-from typing import TYPE_CHECKING, Any
+from typing import Any
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import EVENT_HOMEASSISTANT_STOP, STATE_HOME, STATE_UNAVAILABLE, STATE_UNKNOWN
@@ -34,9 +34,7 @@ from .const import (
     SIGNAL_UPDATE,
 )
 from .logic import Live, Schedule, Usage, content_tonie, is_live
-
-if TYPE_CHECKING:
-    from .push import PushChannel
+from .push import PushChannel
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -426,9 +424,6 @@ class ToniesCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             self._push_task.cancel()
         self._push = self._push_task = None
         if macs:
-            # only needed with a Toniebox 2, so other accounts never load it
-            from .push import PushChannel
-
             self._push = PushChannel(self.client, macs, self.async_live_message, self._push_state)
             self._push_task = self.config_entry.async_create_background_task(
                 self.hass, self._async_run_push(self._push), f"{DOMAIN}_push"

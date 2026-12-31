@@ -8,6 +8,7 @@ from typing import Any
 
 import voluptuous as vol
 
+from homeassistant.components.media_source import is_media_source_id
 from homeassistant.core import HomeAssistant, ServiceCall, ServiceResponse, SupportsResponse, callback
 from homeassistant.exceptions import Unauthorized
 from homeassistant.helpers import config_validation as cv, device_registry as dr
@@ -67,6 +68,13 @@ def async_setup_services(hass: HomeAssistant) -> None:
             if user is None or not may_control(hass, user, coordinator, tonie_id):
                 raise Unauthorized(context=call.context)
 
+    async def admin_only(call: ServiceCall) -> None:
+        """Automations with their own trigger have no user and may go on."""
+        if call.context.user_id:
+            user = await hass.auth.async_get_user(call.context.user_id)
+            if user is None or not user.is_admin:
+                raise Unauthorized(context=call.context)
+
     async def target(call: ServiceCall) -> tuple[ToniesCoordinator, str]:
         """The creative tonie behind a device."""
         device = dr.async_get(hass).async_get(call.data["device_id"])
@@ -89,10 +97,7 @@ def async_setup_services(hass: HomeAssistant) -> None:
                 house = c.data["creatives"][tonie_id]["householdId"]
             else:
                 continue
-            if call.context.user_id:
-                user = await hass.auth.async_get_user(call.context.user_id)
-                if user is None or not user.is_admin:
-                    raise Unauthorized(context=call.context)
+            await admin_only(call)
             return c, house, tonie_id
         raise problem("gone")
 
@@ -151,13 +156,17 @@ def async_setup_services(hass: HomeAssistant) -> None:
     async def add_audio(call: ServiceCall) -> None:
         c, tonie_id = await target(call)
         data = call.data
+        media = data.get("media")
+        if isinstance(media, dict):
+            media = media["media_content_id"]
+        # Home Assistant requests the address itself and reaches the local network
+        if data.get("url") or (media and not is_media_source_id(media)):
+            await admin_only(call)
         if not data["replace"]:
             check_room(c, tonie_id)
         title = data.get("title")
-        if media := data.get("media"):
-            upload = await async_upload_media(
-                c, media if isinstance(media, str) else media["media_content_id"], title
-            )
+        if media:
+            upload = await async_upload_media(c, media, title)
         elif url := data.get("url"):
             upload = await async_upload_url(c, url, title)
         else:
@@ -169,6 +178,7 @@ def async_setup_services(hass: HomeAssistant) -> None:
 
     async def load_podcast(call: ServiceCall) -> ServiceResponse:
         c, tonie_id = await target(call)
+        await admin_only(call)  # Home Assistant requests the feed and its episodes itself
         d = call.data
         titles = await async_load_podcast(
             c, tonie_id, d["feed_url"], episodes=d["episodes"], order=d["order"],
