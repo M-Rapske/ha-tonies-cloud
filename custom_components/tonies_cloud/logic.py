@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
-from datetime import datetime, time, timedelta
+from dataclasses import dataclass, field
+from datetime import UTC, datetime, time, timedelta
 from email.utils import parsedate_to_datetime
 import random
 from typing import Any
@@ -19,7 +19,7 @@ FLAP = timedelta(minutes=5)
 def content_tonie(raw: dict[str, Any], tunes: dict[str, str]) -> dict[str, Any]:
     """Bring a content tonie from either query into one shape."""
     chapters = [
-        {"title": c.get("title") or "", "seconds": c.get("seconds") or 0}
+        {"title": c.get("title") or c.get("name") or "", "seconds": c.get("seconds") or 0}
         for c in raw.get("chapters") or []
         if isinstance(c, dict)
     ]
@@ -33,7 +33,7 @@ def content_tonie(raw: dict[str, Any], tunes: dict[str, str]) -> dict[str, Any]:
         "locked": bool(raw.get("lock")),
         "language": raw.get("languageName"),
         "tune": tunes.get(raw["id"]),
-        "seconds": round(sum(c["seconds"] for c in chapters)),
+        "seconds": round(sum(c["seconds"] for c in chapters) or raw.get("secondsPresent") or 0),
         "chapters": chapters,
     }
 
@@ -130,6 +130,119 @@ class Usage:
         if awake or self.awake:
             self.last = now
         self.awake, self._since = awake, now if awake else None
+
+
+# ---------- Toniebox 2 ----------
+def is_live(box: dict[str, Any]) -> bool:
+    """Whether a box has the live connection. The generation has several names, the feature one."""
+    return "tngSettings" in (box.get("features") or [])
+
+
+def _num(value: Any) -> float | None:
+    return value if isinstance(value, int | float) and not isinstance(value, bool) else None
+
+
+@dataclass
+class Live:
+    """What a Toniebox 2 reports about itself."""
+
+    online: bool | None = None
+    battery: int | None = None
+    charging: bool | None = None
+    level: int | None = None
+    headphones: bool | None = None
+    headphone_battery: int | None = None
+    sleep_until: datetime | None = None
+    alarm: bool = False
+    known: bool = False
+    figure: str | None = None
+    version: int = 0
+    chapter: int | None = None
+    paused: bool = False
+    ended: bool = False
+    loading: bool = False
+    duration: float | None = None
+    position: float | None = None
+    position_at: datetime | None = None
+    info: dict[str, Any] = field(default_factory=dict)
+    info_for: tuple[str, int] | None = None
+
+    @property
+    def playing(self) -> bool:
+        return bool(self.online is not False and self.figure) and not (
+            self.paused or self.ended or self.loading
+        )
+
+    def apply(self, topic: str, data: Any, now: datetime) -> str | None:
+        """Take a message. Returns "placed" or "removed" if the figure changed."""
+        raw = data if isinstance(data, dict) else {}
+        if topic == "metrics/battery":
+            percent, status = _num(raw.get("percent")), str(raw.get("status") or "").lower()
+            if percent is not None:  # a box that shuts down sends nothing, keep the last value
+                self.battery = max(0, min(100, round(percent)))
+            self.charging = {"charging": True, "fastcharging": True, "discharging": False,
+                             "notcharging": False, "full": False, "idle": False}.get(
+                                 status.replace("_", ""))
+        elif topic == "online-state":
+            state = str(raw.get("onlineState") or "").lower()
+            self.online = {"connected": True, "online": True, "offline": False}.get(state, self.online)
+        elif topic == "volume/state":
+            level = _num(raw.get("level"))
+            self.level = None if level is None else round(level)
+        elif topic == "metrics/headphones":
+            found = raw.get("connected")
+            first = found[0] if isinstance(found, list) and found else None
+            self.headphones = None if not raw else bool(found)
+            level = _num(first.get("battery")) if isinstance(first, dict) else None
+            self.headphone_battery = round(level) if level is not None and 0 <= level <= 100 else None
+        elif topic == "app-reply/bedtime-state":
+            timer = raw.get("stl") if isinstance(raw.get("stl"), dict) else {}
+            until = _num(timer.get("until")) if timer.get("state") == "on" else None
+            if until is not None and until > 1e11:
+                until /= 1000
+            self.sleep_until = datetime.fromtimestamp(until, UTC) if until else None
+            self.alarm = bool(until and timer.get("alarm"))
+        elif topic == "playback/state":
+            return self._playback(raw, now)
+        return None
+
+    def _playback(self, raw: dict[str, Any], now: datetime) -> str | None:
+        before, known, self.known = self.figure, self.known, True
+        figure = raw.get("tonie")
+        if isinstance(figure, dict):
+            figure = figure.get("id")
+        self.figure = figure if isinstance(figure, str) and figure else None
+        chapter, version = _num(raw.get("chapter")), _num(raw.get("contentVersion"))
+        self.chapter = None if chapter is None else int(chapter)
+        self.version = int(version or 0)
+        self.paused, self.ended = raw.get("paused") is True, raw.get("ended") is True
+        until, position = _num(raw.get("chapterUntilMs")), _num(raw.get("chapterPositionMs"))
+        self.duration = _num(raw.get("chapterDuration"))
+        # the box says "downloading" for a whole chapter although it plays; then it names the end
+        self.loading = raw.get("downloading") is True and until is None
+        if position is not None:
+            self.position = position / 1000
+        elif until is not None and self.duration is not None:
+            self.position = self.duration - (until / 1000 - now.timestamp())
+        else:
+            self.position = None
+        if self.position is not None:
+            self.position = min(max(0.0, self.position), self.duration or self.position)
+        self.position_at = now
+        if self.figure != before:
+            self.info, self.info_for = {}, None
+            if self.figure:
+                return "placed" if known else None
+            return "removed" if raw else None  # without any content the box just went offline
+        return None
+
+
+def seconds_until(clock: time, now: datetime) -> int:
+    """Seconds to the next time the clock shows this time."""
+    target = datetime.combine(now.date(), clock.replace(tzinfo=None), now.tzinfo)
+    if target.timestamp() <= now.timestamp():
+        target = datetime.combine(now.date() + timedelta(days=1), clock.replace(tzinfo=None), now.tzinfo)
+    return round(target.timestamp() - now.timestamp())
 
 
 # ---------- chapters ----------

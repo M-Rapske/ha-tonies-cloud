@@ -14,8 +14,7 @@ from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .const import DOMAIN
 from .coordinator import ToniesConfigEntry, ToniesCoordinator
-
-GENERATIONS = {"classic": "Toniebox", "rosered": "Toniebox", "tng": "Toniebox 2"}
+from .logic import is_live
 
 
 def web_image(url: Any) -> str | None:
@@ -89,7 +88,7 @@ class BoxEntity(ToniesEntity):
             connections={(dr.CONNECTION_NETWORK_MAC, dr.format_mac(mac))} if mac else set(),
             name=box.get("name") or f"Toniebox {item_id}",
             manufacturer="tonies",
-            model=GENERATIONS.get(str(box.get("generation")), "Toniebox"),
+            model="Toniebox 2" if is_live(box) else "Toniebox",
             serial_number=item_id,
             sw_version=str(box["firmwareVersion"]) if box.get("firmwareVersion") else None,
         )

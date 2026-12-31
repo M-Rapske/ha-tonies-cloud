@@ -1,14 +1,19 @@
+import asyncio
+import json
+import time
+from types import SimpleNamespace
 from unittest.mock import patch
 
+import aiomqtt
 import pytest
 from homeassistant import config_entries
-from homeassistant.exceptions import ServiceValidationError
+from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers import device_registry as dr
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.tonies_cloud.const import DOMAIN
 
-from .cloud import Cloud
+from .cloud import V2, Cloud
 
 DATA = {"username": "someone@example.com", "password": "pw"}
 
@@ -117,3 +122,138 @@ async def test_unload(hass, cloud, entry):
     assert await hass.config_entries.async_unload(entry.entry_id)
     await hass.async_block_till_done()
     assert hass.states.get("select.rote_box_maximum_volume").state == "unavailable"
+
+
+MAC = V2["macAddress"]
+
+
+class FakeMqtt(aiomqtt.Client):
+    """The real client with its arguments, but without a network."""
+
+    made: list["FakeMqtt"] = []
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.host, self.kwargs, self.topics, self.sent, self.queue = args[0], kwargs, [], [], asyncio.Queue()
+        FakeMqtt.made.append(self)
+
+    async def __aenter__(self):
+        return self
+
+    async def __aexit__(self, *exc):
+        return None
+
+    async def subscribe(self, topic, **kwargs):
+        self.topics.append(topic)
+
+    async def publish(self, topic, payload=None, **kwargs):
+        self.sent.append((topic.removeprefix(f"external/toniebox/{MAC}/app-control/"), json.loads(payload)))
+
+    @property
+    def messages(self):
+        async def read():
+            while True:
+                item = await self.queue.get()
+                if isinstance(item, Exception):
+                    raise item
+                yield item
+        return read()
+
+
+@pytest.fixture
+async def live(hass, cloud):
+    cloud.boxes.append(dict(V2))
+    cloud.bedtimes = [
+        {"id": "B1", "name": "Schule", "sleepTime": "19:00", "wakeupTime": "06:40", "days": ["monday"], "enabled": True}
+    ]
+    FakeMqtt.made = []
+    with patch("aiomqtt.Client", FakeMqtt):
+        entry = MockConfigEntry(domain=DOMAIN, data=DATA, unique_id="u1")
+        entry.add_to_hass(hass)
+        assert await hass.config_entries.async_setup(entry.entry_id)
+
+        async def settle():
+            for _ in range(5):
+                await asyncio.sleep(0)
+            await hass.async_block_till_done(wait_background_tasks=False)
+
+        await settle()
+
+        async def say(topic, data):
+            FakeMqtt.made[-1].queue.put_nowait(
+                SimpleNamespace(topic=f"external/toniebox/{MAC}/{topic}", payload=json.dumps(data).encode())
+            )
+            await settle()
+
+        yield SimpleNamespace(entry=entry, say=say, settle=settle)
+        await hass.config_entries.async_unload(entry.entry_id)
+
+
+async def test_first_generation_never_connects(hass, cloud):
+    FakeMqtt.made = []
+    with patch("aiomqtt.Client", FakeMqtt):
+        entry = MockConfigEntry(domain=DOMAIN, data=DATA, unique_id="u1")
+        entry.add_to_hass(hass)
+        assert await hass.config_entries.async_setup(entry.entry_id)
+        await hass.async_block_till_done()
+    assert FakeMqtt.made == []
+    assert hass.states.async_entity_ids("media_player") == []
+
+
+async def test_live_box(hass, cloud, live, caplog):
+    mqtt = FakeMqtt.made[0]
+    assert (mqtt.host, mqtt.kwargs["username"], mqtt.kwargs["port"]) == ("ici.tonie.cloud", "u1", 443)
+    assert f"external/toniebox/{MAC}/playback/state" in mqtt.topics
+    await live.say("online-state", {"onlineState": "connected"})
+    await live.say("metrics/battery", {"percent": 81, "status": "discharging"})
+    await live.say("volume/state", {"level": 6})
+    # the first report only tells what is already on the box and is no event
+    await live.say("playback/state", {"tonie": None})
+    await live.say("playback/state", {
+        "tonie": "T5", "chapter": 1, "paused": False, "chapterUntilMs": (time.time() + 60) * 1000,
+        "chapterDuration": 90, "contentVersion": 7,
+    })
+    await live.settle()
+    state = hass.states.get("media_player.neue_box")
+    assert (state.state, state.attributes["volume_level"]) == ("playing", 0.5)
+    assert (state.attributes["media_title"], state.attributes["media_artist"]) == ("Zwei", "Tonie 5")
+    assert hass.states.get("sensor.neue_box_battery").state == "81"
+    assert hass.states.get("binary_sensor.neue_box_awake").state == "on"
+    assert hass.states.get("event.neue_box_figure_change").attributes["event_type"] == "placed"
+    assert hass.states.get("switch.neue_box_bedtime_schule").state == "on"
+
+    player = {"entity_id": "media_player.neue_box"}
+    await hass.services.async_call("media_player", "media_pause", player, blocking=True)
+    assert mqtt.sent[-1] == ("playback", {"action": "pause"})
+    await hass.services.async_call("media_player", "volume_set", {**player, "volume_level": 1}, blocking=True)
+    assert mqtt.sent[-1] == ("volume", {"level": 12})
+    await hass.services.async_call(
+        "number", "set_value", {"entity_id": "number.neue_box_maximum_volume", "value": 33}, blocking=True
+    )
+    assert cloud.boxes[1]["maxVolume"] == 33
+    device = next(
+        d for d in dr.async_entries_for_config_entry(dr.async_get(hass), live.entry.entry_id)
+        if (DOMAIN, "box_BBBB2222") in d.identifiers
+    )
+    assert device.model == "Toniebox 2"
+    await hass.services.async_call(DOMAIN, "sleep_timer", {"device_id": device.id, "minutes": 30}, blocking=True)
+    assert mqtt.sent[-1] == ("stl", {"state": "on", "duration": 1800})
+
+    await live.say("online-state", {"onlineState": "offline"})
+    with pytest.raises(HomeAssistantError):
+        await hass.services.async_call("media_player", "media_play", player, blocking=True)
+    assert "could not be used" not in caplog.text
+
+
+async def test_live_connection_lost(hass, cloud, live):
+    await live.say("online-state", {"onlineState": "connected"})
+    assert hass.states.get("media_player.neue_box").state != "unavailable"
+    FakeMqtt.made[0].queue.put_nowait(aiomqtt.MqttError("gone"))
+    await live.settle()
+    assert hass.states.get("media_player.neue_box").state == "unavailable"
+    assert hass.states.get("number.neue_box_maximum_volume").state == "74"
+
+
+async def test_live_box_has_no_tracker_option(hass, cloud, live):
+    result = await hass.config_entries.options.async_init(live.entry.entry_id)
+    assert [str(k) for k in result["data_schema"].schema] == ["Rote Box", "scan_interval"]

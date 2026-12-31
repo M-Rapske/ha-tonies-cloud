@@ -13,7 +13,7 @@ from homeassistant.components.sensor import (
     SensorEntityDescription,
     SensorStateClass,
 )
-from homeassistant.const import EntityCategory, UnitOfTime
+from homeassistant.const import PERCENTAGE, EntityCategory, UnitOfTime
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.util import dt as dt_util
@@ -70,6 +70,31 @@ BOX = (
     Description(
         key="registered", device_class=SensorDeviceClass.TIMESTAMP, entity_category=EntityCategory.DIAGNOSTIC,
         entity_registry_enabled_default=False, value=lambda c, i, b: _time(b.get("registeredAt")),
+    ),
+)
+LIVE = (
+    Description(
+        key="played_today", **MINUTES, state_class=SensorStateClass.TOTAL_INCREASING,
+        value=lambda c, i, b: _minutes(c.played[i].seconds),
+    ),
+    Description(
+        key="battery", device_class=SensorDeviceClass.BATTERY, native_unit_of_measurement=PERCENTAGE,
+        state_class=SensorStateClass.MEASUREMENT, value=lambda c, i, b: c.live[i].battery,
+    ),
+    Description(
+        key="headphone_battery", device_class=SensorDeviceClass.BATTERY, native_unit_of_measurement=PERCENTAGE,
+        state_class=SensorStateClass.MEASUREMENT, value=lambda c, i, b: c.live[i].headphone_battery,
+    ),
+    Description(
+        key="current_tonie", value=lambda c, i, b: ((c.figure(i) or {}).get("title") or "")[:255] or None,
+        attributes=lambda c, i, b: {
+            k: (c.figure(i) or {}).get(k) for k in ("id", "series")
+        },
+    ),
+    Description(
+        key="sleep_timer", device_class=SensorDeviceClass.TIMESTAMP,
+        value=lambda c, i, b: c.live[i].sleep_until,
+        attributes=lambda c, i, b: {"alarm": c.live[i].alarm},
     ),
 )
 CREATIVE = (
@@ -137,7 +162,7 @@ async def async_setup_entry(
     add_dynamic(
         entry,
         async_add_entities,
-        box=lambda i: [BoxSensor(c, i, d) for d in BOX],
+        box=lambda i: [BoxSensor(c, i, d) for d in (*BOX, *(LIVE if i in c.live else ()))],
         creative=lambda i: [CreativeSensor(c, i, d) for d in CREATIVE],
         household=household,
     )
@@ -167,7 +192,9 @@ class BoxSensor(ToniesSensor, BoxEntity):
     @property
     def available(self) -> bool:
         return super().available and (
-            not self.entity_description.tracker or bool(self.coordinator.trackers.get(self.item_id))
+            not self.entity_description.tracker
+            or self.item_id in self.coordinator.live
+            or bool(self.coordinator.trackers.get(self.item_id))
         )
 
 

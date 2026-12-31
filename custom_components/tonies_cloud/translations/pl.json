@@ -52,6 +52,12 @@
       },
       "conversion_problem": {
         "name": "Wynik konwersji"
+      },
+      "charging": {
+        "name": "Ładowanie"
+      },
+      "headphones": {
+        "name": "Słuchawki"
       }
     },
     "sensor": {
@@ -93,6 +99,21 @@
       },
       "notifications": {
         "name": "Wiadomości"
+      },
+      "played_today": {
+        "name": "Odtwarzanie dzisiaj"
+      },
+      "battery": {
+        "name": "Bateria"
+      },
+      "headphone_battery": {
+        "name": "Bateria słuchawek"
+      },
+      "current_tonie": {
+        "name": "Ustawiony Tonie"
+      },
+      "sleep_timer": {
+        "name": "Koniec wyłącznika czasowego"
       }
     },
     "select": {
@@ -140,6 +161,16 @@
           "off": "Wyłączona",
           "unchanged": "Nie zmieniaj"
         }
+      },
+      "skip_direction": {
+        "name": "Klepnięcie: następny rozdział",
+        "state": {
+          "left": "Lewa strona",
+          "right": "Prawa strona"
+        }
+      },
+      "age_mode": {
+        "name": "Tryb wiekowy"
       }
     },
     "switch": {
@@ -157,11 +188,23 @@
       },
       "private": {
         "name": "Tylko własne boxy"
+      },
+      "skipping": {
+        "name": "Klepanie"
+      },
+      "scrubbing": {
+        "name": "Przechylanie"
+      },
+      "bedtime": {
+        "name": "Pora snu: {name}"
       }
     },
     "text": {
       "name": {
         "name": "Nazwa"
+      },
+      "bedtime_color": {
+        "name": "Pora snu: kolor"
       }
     },
     "time": {
@@ -181,6 +224,9 @@
       },
       "refresh": {
         "name": "Aktualizuj teraz"
+      },
+      "sleep": {
+        "name": "Uśpij"
       }
     },
     "event": {
@@ -194,6 +240,42 @@
             }
           }
         }
+      },
+      "figure_change": {
+        "name": "Zmiana figurki",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "placed": "Postawiona",
+              "removed": "Zdjęta"
+            }
+          }
+        }
+      }
+    },
+    "number": {
+      "max_volume": {
+        "name": "Maksymalna głośność"
+      },
+      "max_headphone_volume": {
+        "name": "Maksymalna głośność słuchawek"
+      },
+      "light": {
+        "name": "Pierścień świetlny"
+      },
+      "bedtime_volume": {
+        "name": "Pora snu: głośność"
+      },
+      "bedtime_headphone_volume": {
+        "name": "Pora snu: głośność słuchawek"
+      },
+      "bedtime_light": {
+        "name": "Pora snu: pierścień świetlny"
+      }
+    },
+    "media_player": {
+      "player": {
+        "name": "Odtwarzacz"
       }
     }
   },
@@ -248,6 +330,24 @@
     },
     "feed": {
       "message": "Podcast nie ma odpowiedniego odcinka."
+    },
+    "no_live": {
+      "message": "Brak połączenia na żywo z Toniebox 2."
+    },
+    "asleep": {
+      "message": "Toniebox śpi. Można go obudzić tylko przy samym boxie."
+    },
+    "no_figure": {
+      "message": "Na Tonieboxie nie ma Tonie."
+    },
+    "no_box2": {
+      "message": "Wybierz Toniebox 2."
+    },
+    "alarm_range": {
+      "message": "Budzik musi być od 5 minut do 18 godzin naprzód."
+    },
+    "bedtime_incomplete": {
+      "message": "Nowa pora snu wymaga godziny snu, pobudki i dni."
     }
   }
 }

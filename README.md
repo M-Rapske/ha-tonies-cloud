@@ -28,6 +28,8 @@ Tonieboxes, Creative Tonies and the whole collection in Home Assistant, with fou
 
 ![Analysis](images/en/analysis.png)
 
+![Toniebox 2](images/en/toniebox-2.png)
+
 All pictures show invented example data.
 
 ## Installation with HACS
@@ -51,7 +53,7 @@ Without HACS: copy `custom_components/tonies_cloud` to `/config/custom_component
 ## Requirements
 
 - Home Assistant 2026.8 or newer
-- For the time awake: a device tracker for the box, for example from FRITZ!Box Tools, UniFi or Nmap
+- For the time awake of a first generation box: a device tracker, for example from FRITZ!Box Tools, UniFi or Nmap
 
 ## Features
 
@@ -61,6 +63,15 @@ Without HACS: copy `custom_components/tonies_cloud` to `/config/custom_component
 - **Night mode:** its own schedule for volume and LED. It catches up after an outage. Manual changes stay until the next switch. After every switch you have to press an ear on the box, see below.
 - **Time awake:** minutes and starts per day, last awake
 - A hint while the box has not fetched new settings yet
+
+**Toniebox 2** (not yet tested on a real box, see below)
+
+- **Player:** current Tonie with picture, chapter and position, plus play, pause, chapter choice, seeking and volume
+- Battery, charging and headphones, plus an event when a Tonie is placed or removed
+- **Sleep timer, alarm and send to sleep**, switch bedtimes from the app on and off, create and delete them
+- Volume in percent, light ring, separate values for bedtime, tapping, tilting and age mode
+- **Real playing time** per day and the most played Tonies
+- Settings arrive at once while the box is awake. No need to press an ear.
 
 **Creative Tonies**
 
@@ -77,11 +88,11 @@ Without HACS: copy `custom_components/tonies_cloud` to `/config/custom_component
 
 ### What a first generation box cannot do
 
-For these boxes the cloud does not tell which Tonie is on the box, what is playing or how full the battery is. Playback cannot be controlled either. That takes a Toniebox 2 or [TeddyCloud](https://github.com/toniebox-reverse-engineering/teddycloud).
+For these boxes the cloud does not tell which Tonie is on the box, what is playing or how full the battery is. Playback cannot be controlled either. That takes a Toniebox 2 (see below) or [TeddyCloud](https://github.com/toniebox-reverse-engineering/teddycloud).
 
 ### Toniebox 2: feedback wanted
 
-I do not own a Toniebox 2, so it is **untested** here. It should show up with the basic settings the cloud provides in the same way as for the first generation. Some settings may be missing or show no value. Playback, the current Tonie and the battery are not included. Creative Tonies and the collection do not depend on the box.
+I do not own a Toniebox 2. The support is built from what other projects measured and was only checked with a simulated box, **not with a real one**. So something may be missing or not work. First generation boxes, Creative Tonies and the collection are not affected.
 
 Do you have a Toniebox 2? Then your feedback helps a lot: [open an issue](https://github.com/M-Rapske/ha-tonies-cloud/issues/new?title=Toniebox%202%3A%20) and tell me what works and what is missing. Ideally attach the diagnostics file (**Devices & services → Tonies Cloud → ⋮ → Download diagnostics**). The integration does not write passwords, names or MAC addresses into it. Please have a quick look before you publish it anyway.
 
@@ -117,6 +128,8 @@ Everything can be set in the visual editor.
 | `edit_chapters` | Order, rename and delete several chapters in one step |
 | `remove_chapter`, `rename_chapter`, `move_chapter`, `sort_chapters`, `clear` | Single changes |
 | `set_lock`, `remove_tune` | Tonies of the collection |
+| `sleep_timer`, `set_alarm` | Sleep timer and alarm, Toniebox 2 only |
+| `save_bedtime`, `delete_bedtime` | Bedtimes, Toniebox 2 only |
 | `get_collection` | Returns the collection |
 | `read_messages`, `refresh` | Mark messages as read, load everything again |
 
@@ -152,14 +165,15 @@ actions:
 
 ## Good to know
 
-- **Getting changes onto the box:** hold one ear for about 3 seconds until you hear a sound. Until then the old setting applies.
-- **Night mode needs the ear:** the schedule only changes the value in the cloud. Press an ear after the night starts and again after the switch in the morning, otherwise the box keeps the old volume. The card reminds you.
-- **Time awake is not playing time.** It counts how long the box is on the WLAN. Routers often report a sleeping box a few minutes late. On the charging station it may stay awake.
+- **Getting changes onto the box (first generation):** hold one ear for about 3 seconds until you hear a sound. Until then the old setting applies.
+- **Night mode needs the ear (first generation):** the schedule only changes the value in the cloud. Press an ear after the night starts and again after the switch in the morning, otherwise the box keeps the old volume. The card reminds you.
+- **Toniebox 2 asleep?** Then it takes no commands. It can only be woken at the box itself.
+- **Time awake is not playing time (first generation).** It counts how long the box is on the WLAN. Routers often report a sleeping box a few minutes late. On the charging station it may stay awake.
 - **Device tracker not found?** In FRITZ!Box Tools it is often disabled. Enable the entity and choose it with the **gear icon** of Tonies Cloud.
 - **Creative Tonies** hold 90 minutes and 99 chapters.
 - **Recording** needs HTTPS and permission to use the microphone.
 - **Password:** Home Assistant stores it unencrypted in `.storage`, as with many integrations. Use a separate password and encrypt your backups. It is only sent to `login.tonies.com`. After a rejection the integration does not try again, so the account does not get locked.
-- **Network:** the integration talks to `login.tonies.com`, `api.prod.tcs.toys` and the storage the cloud names for uploads, plus podcasts and addresses you enter. Your browser loads pictures directly from tonies.
+- **Network:** the integration talks to `login.tonies.com`, `api.prod.tcs.toys` and the storage the cloud names for uploads, plus podcasts and addresses you enter. With a Toniebox 2 it also uses `ici.tonie.cloud`, the live connection of the app. Your browser loads pictures directly from tonies.
 
 ## Preview without Home Assistant
 
@@ -167,7 +181,7 @@ actions:
 
 ## Thanks
 
-These projects made it possible to understand what the cloud returns: [HA-Toniebox](https://github.com/git4sim/HA-Toniebox), [tonies-ha](https://github.com/david120378/tonies-ha) and [tonie-api](https://github.com/Wilhelmsson177/tonie-api).
+These projects made it possible to understand what the cloud returns: [HA-Toniebox](https://github.com/git4sim/HA-Toniebox), [tonies-ha](https://github.com/david120378/tonies-ha), [ha-storybox-plus](https://github.com/n-schilling/ha-storybox-plus) (live connection of the Toniebox 2) and [tonie-api](https://github.com/Wilhelmsson177/tonie-api).
 
 ## Translations
 

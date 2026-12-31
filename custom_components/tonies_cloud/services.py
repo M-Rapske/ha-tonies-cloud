@@ -11,6 +11,7 @@ import voluptuous as vol
 from homeassistant.core import HomeAssistant, ServiceCall, ServiceResponse, SupportsResponse, callback
 from homeassistant.exceptions import Unauthorized
 from homeassistant.helpers import config_validation as cv, device_registry as dr
+from homeassistant.util import dt as dt_util
 
 from .card import card_data, loaded, may_control
 from .const import DOMAIN, MAX_CHAPTERS
@@ -26,7 +27,8 @@ from .content import (
     problem,
 )
 from .coordinator import ToniesCoordinator
-from .logic import clean_title, find_chapter, sort_chapters
+from .logic import clean_title, find_chapter, seconds_until, sort_chapters
+from .player import MAX_TIMER, MIN_TIMER, TONES, async_sleep_timer
 
 DEVICE = {vol.Required("device_id"): cv.string}
 CHAPTER = {**DEVICE, vol.Required("chapter"): cv.string}
@@ -47,6 +49,11 @@ ADD = vol.All(
     ),
     cv.has_at_least_one_key("media", "url", "path"),
 )
+DAYS = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"]
+BEDTIME_FIELDS = {
+    "name": "name", "sleep_time": "sleepTime", "wakeup_time": "wakeupTime", "days": "days", "enabled": "enabled",
+}
+PERCENT = vol.All(vol.Coerce(int), vol.Range(min=0, max=100))
 COUNT = vol.All(vol.Coerce(int), vol.Range(min=1, max=MAX_CHAPTERS))
 
 
@@ -88,6 +95,58 @@ def async_setup_services(hass: HomeAssistant) -> None:
                     raise Unauthorized(context=call.context)
             return c, house, tonie_id
         raise problem("gone")
+
+    async def box(call: ServiceCall) -> tuple[ToniesCoordinator, str]:
+        """The Toniebox 2 behind a device."""
+        device = dr.async_get(hass).async_get(call.data["device_id"])
+        keys = {i[1] for i in device.identifiers if i[0] == DOMAIN} if device else set()
+        for entry in loaded(hass):
+            c = entry.runtime_data
+            for box_id in c.live:
+                if f"box_{box_id}" in keys and box_id in c.data["boxes"]:
+                    if call.context.user_id:
+                        user = await hass.auth.async_get_user(call.context.user_id)
+                        if user is None or not may_control(hass, user, c, box_id, "firmware"):
+                            raise Unauthorized(context=call.context)
+                    return c, box_id
+        raise problem("no_box2")
+
+    async def sleep_timer(call: ServiceCall) -> None:
+        c, box_id = await box(call)
+        await async_sleep_timer(c, box_id, call.data["minutes"] * 60)
+
+    async def set_alarm(call: ServiceCall) -> None:
+        c, box_id = await box(call)
+        d = call.data
+        zone = dt_util.get_time_zone(c.data["boxes"][box_id].get("timezone") or "") or dt_util.get_default_time_zone()
+        seconds = seconds_until(d["time"], dt_util.utcnow().astimezone(zone))
+        if not MIN_TIMER <= seconds <= MAX_TIMER:
+            raise problem("alarm_range")
+        await async_sleep_timer(
+            c, box_id, seconds, {"tone": d["tone"], "volume": d["volume"], "light": d["morning_light"]}
+        )
+
+    async def save_bedtime(call: ServiceCall) -> None:
+        c, box_id = await box(call)
+        fields = {api: call.data[key] for key, api in BEDTIME_FIELDS.items() if key in call.data}
+        for key in ("sleepTime", "wakeupTime"):
+            if key in fields:
+                fields[key] = fields[key].strftime("%H:%M")
+        bedtime = call.data.get("bedtime_id")
+        if not bedtime and not {"sleepTime", "wakeupTime", "days"} <= fields.keys():
+            raise problem("bedtime_incomplete")
+        house = c.data["boxes"][box_id]["householdId"]
+        await c.async_call(c.client.async_save_bedtime(
+            house, box_id, bedtime, fields if bedtime else {"name": "Home Assistant", "enabled": True, **fields}
+        ))
+        await c.async_refresh()
+
+    async def delete_bedtime(call: ServiceCall) -> None:
+        c, box_id = await box(call)
+        await c.async_call(
+            c.client.async_delete_bedtime(c.data["boxes"][box_id]["householdId"], box_id, call.data["bedtime_id"])
+        )
+        await c.async_refresh()
 
     async def add_audio(call: ServiceCall) -> None:
         c, tonie_id = await target(call)
@@ -229,6 +288,19 @@ def async_setup_services(hass: HomeAssistant) -> None:
     register("clear", edit(lambda c, d: []), DEVICE)
     register("set_lock", set_lock, {vol.Required("tonie_id"): cv.string, vol.Required("locked"): cv.boolean})
     register("remove_tune", remove_tune, {vol.Required("tonie_id"): cv.string})
+    register("sleep_timer", sleep_timer, {
+        **DEVICE, vol.Required("minutes"): vol.All(vol.Coerce(int), vol.Range(min=0, max=1092)),
+    })
+    register("set_alarm", set_alarm, {
+        **DEVICE, vol.Required("time"): cv.time, vol.Optional("tone", default="morning_glow"): vol.In(list(TONES)),
+        vol.Optional("volume", default=50): PERCENT, vol.Optional("morning_light", default=True): cv.boolean,
+    })
+    register("save_bedtime", save_bedtime, {
+        **DEVICE, vol.Optional("bedtime_id"): cv.string, vol.Optional("name"): cv.string,
+        vol.Optional("sleep_time"): cv.time, vol.Optional("wakeup_time"): cv.time,
+        vol.Optional("days"): vol.All(cv.ensure_list, [vol.In(DAYS)]), vol.Optional("enabled"): cv.boolean,
+    })
+    register("delete_bedtime", delete_bedtime, {**DEVICE, vol.Required("bedtime_id"): cv.string})
     register("read_messages", read_messages, {})
     register("refresh", refresh, {})
     register("get_collection", get_collection, {vol.Optional("search"): cv.string}, SupportsResponse.ONLY)

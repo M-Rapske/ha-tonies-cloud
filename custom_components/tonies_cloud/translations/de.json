@@ -52,6 +52,12 @@
       },
       "conversion_problem": {
         "name": "Umwandlung"
+      },
+      "charging": {
+        "name": "Lädt"
+      },
+      "headphones": {
+        "name": "Kopfhörer"
       }
     },
     "sensor": {
@@ -93,6 +99,21 @@
       },
       "notifications": {
         "name": "Mitteilungen"
+      },
+      "played_today": {
+        "name": "Spielzeit heute"
+      },
+      "battery": {
+        "name": "Akku"
+      },
+      "headphone_battery": {
+        "name": "Akku Kopfhörer"
+      },
+      "current_tonie": {
+        "name": "Aufgestellter Tonie"
+      },
+      "sleep_timer": {
+        "name": "Schlaftimer endet"
       }
     },
     "select": {
@@ -140,6 +161,16 @@
           "off": "Aus",
           "unchanged": "Nicht ändern"
         }
+      },
+      "skip_direction": {
+        "name": "Klaps für nächstes Kapitel",
+        "state": {
+          "left": "Links",
+          "right": "Rechts"
+        }
+      },
+      "age_mode": {
+        "name": "Altersstufe"
       }
     },
     "switch": {
@@ -157,11 +188,23 @@
       },
       "private": {
         "name": "Nur eigene Boxen"
+      },
+      "skipping": {
+        "name": "Klapsen"
+      },
+      "scrubbing": {
+        "name": "Kippen"
+      },
+      "bedtime": {
+        "name": "Schlafenszeit: {name}"
       }
     },
     "text": {
       "name": {
         "name": "Name"
+      },
+      "bedtime_color": {
+        "name": "Schlafenszeit: Farbe"
       }
     },
     "time": {
@@ -181,6 +224,9 @@
       },
       "refresh": {
         "name": "Jetzt aktualisieren"
+      },
+      "sleep": {
+        "name": "Schlafen legen"
       }
     },
     "event": {
@@ -194,6 +240,42 @@
             }
           }
         }
+      },
+      "figure_change": {
+        "name": "Figurenwechsel",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "placed": "Aufgestellt",
+              "removed": "Abgenommen"
+            }
+          }
+        }
+      }
+    },
+    "number": {
+      "max_volume": {
+        "name": "Maximale Lautstärke"
+      },
+      "max_headphone_volume": {
+        "name": "Maximale Kopfhörerlautstärke"
+      },
+      "light": {
+        "name": "Lichtring"
+      },
+      "bedtime_volume": {
+        "name": "Schlafenszeit: Lautstärke"
+      },
+      "bedtime_headphone_volume": {
+        "name": "Schlafenszeit: Kopfhörerlautstärke"
+      },
+      "bedtime_light": {
+        "name": "Schlafenszeit: Lichtring"
+      }
+    },
+    "media_player": {
+      "player": {
+        "name": "Player"
       }
     }
   },
@@ -248,6 +330,24 @@
     },
     "feed": {
       "message": "Der Podcast enthält keine passende Folge."
+    },
+    "no_live": {
+      "message": "Keine Live-Verbindung zur Toniebox 2."
+    },
+    "asleep": {
+      "message": "Die Toniebox schläft. Wecken lässt sie sich nur an der Box selbst."
+    },
+    "no_figure": {
+      "message": "Auf der Toniebox steht kein Tonie."
+    },
+    "no_box2": {
+      "message": "Bitte wähle eine Toniebox 2."
+    },
+    "alarm_range": {
+      "message": "Der Wecker muss mindestens 5 Minuten und höchstens 18 Stunden in der Zukunft liegen."
+    },
+    "bedtime_incomplete": {
+      "message": "Eine neue Schlafenszeit braucht Schlafzeit, Weckzeit und Tage."
     }
   },
   "services": {
@@ -461,6 +561,94 @@
         }
       }
     },
+    "sleep_timer": {
+      "name": "Schlaftimer",
+      "description": "Lässt eine Toniebox 2 nach einiger Zeit einschlafen.",
+      "fields": {
+        "device_id": {
+          "name": "Toniebox 2",
+          "description": "Die Box."
+        },
+        "minutes": {
+          "name": "Minuten",
+          "description": "Mindestens 5. 0 schaltet den Timer aus."
+        }
+      }
+    },
+    "set_alarm": {
+      "name": "Wecker stellen",
+      "description": "Eine Toniebox 2 klingelt einmal zu dieser Uhrzeit. Bis dahin ersetzt der Wecker den Schlaftimer.",
+      "fields": {
+        "device_id": {
+          "name": "Toniebox 2",
+          "description": "Die Box."
+        },
+        "time": {
+          "name": "Uhrzeit",
+          "description": "Das nächste Mal, wenn es so spät ist."
+        },
+        "tone": {
+          "name": "Ton",
+          "description": "Einer der fünf Töne der App."
+        },
+        "volume": {
+          "name": "Lautstärke",
+          "description": "In Prozent."
+        },
+        "morning_light": {
+          "name": "Lichtwecker",
+          "description": "Der Lichtring wird vorher langsam hell."
+        }
+      }
+    },
+    "save_bedtime": {
+      "name": "Schlafenszeit speichern",
+      "description": "Legt eine Schlafenszeit einer Toniebox 2 an oder ändert sie.",
+      "fields": {
+        "device_id": {
+          "name": "Toniebox 2",
+          "description": "Die Box."
+        },
+        "bedtime_id": {
+          "name": "ID",
+          "description": "Leer lassen, um eine neue anzulegen."
+        },
+        "name": {
+          "name": "Name",
+          "description": "Name der Schlafenszeit."
+        },
+        "sleep_time": {
+          "name": "Schlafzeit",
+          "description": "Beginn."
+        },
+        "wakeup_time": {
+          "name": "Weckzeit",
+          "description": "Ende."
+        },
+        "days": {
+          "name": "Tage",
+          "description": "Tage, an denen geweckt wird."
+        },
+        "enabled": {
+          "name": "Eingeschaltet",
+          "description": "Ob sie gilt."
+        }
+      }
+    },
+    "delete_bedtime": {
+      "name": "Schlafenszeit löschen",
+      "description": "Löscht eine Schlafenszeit einer Toniebox 2.",
+      "fields": {
+        "device_id": {
+          "name": "Toniebox 2",
+          "description": "Die Box."
+        },
+        "bedtime_id": {
+          "name": "ID",
+          "description": "Steht in den Attributen des Schalters."
+        }
+      }
+    },
     "read_messages": {
       "name": "Mitteilungen als gelesen markieren",
       "description": "Markiert alle Mitteilungen als gelesen."
@@ -481,6 +669,26 @@
     }
   },
   "selector": {
+    "tone": {
+      "options": {
+        "morning_glow": "Morgenglanz",
+        "birdsong": "Vogelgezwitscher",
+        "bouncing_sounds": "Klanghüpfer",
+        "wake_up_call": "Aufwach-Ruf",
+        "good_morning_beat": "Guten-Morgen-Beat"
+      }
+    },
+    "day": {
+      "options": {
+        "monday": "Montag",
+        "tuesday": "Dienstag",
+        "wednesday": "Mittwoch",
+        "thursday": "Donnerstag",
+        "friday": "Freitag",
+        "saturday": "Samstag",
+        "sunday": "Sonntag"
+      }
+    },
     "position": {
       "options": {
         "auto": "Automatisch",

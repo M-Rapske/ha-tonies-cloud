@@ -1,5 +1,5 @@
 /*! Tonies Cloud Cards | MIT | part of https://github.com/M-Rapske/ha-tonies-cloud */
-const VERSION = "0.1.2";
+const VERSION = "0.2.0";
 const DOMAIN = "tonies_cloud";
 const HOUR = 3600e3, DAY = 24 * HOUR;
 const ACCEPT = "audio/*,.mp3,.m4a,.m4b,.aac,.ogg,.oga,.opus,.flac,.wav,.wma,.aif,.aiff";
@@ -26,6 +26,11 @@ const ICON = {
   trash: "M19 4h-3.5l-1-1h-5l-1 1H5v2h14M6 19a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V7H6z",
   undo: "M12.5 8c-2.65 0-5.05 1-6.9 2.6L2 7v9h9l-3.62-3.62A8 8 0 0 1 12.5 10c3.54 0 6.55 2.31 7.6 5.5l2.37-.78A10.5 10.5 0 0 0 12.5 8",
   lock: "M12 17a2 2 0 0 0 2-2a2 2 0 1 0-2 2m6-9a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V10a2 2 0 0 1 2-2h1V6a5 5 0 0 1 10 0v2zm-6-5a3 3 0 0 0-3 3v2h6V6a3 3 0 0 0-3-3",
+  play: "M8 5.14v14l11-7z",
+  pause: "M14 19h4V5h-4M6 19h4V5H6z",
+  prev: "M6 18V6h2v12zm3.5-6L18 6v12z",
+  next: "M16 18h2V6h-2M6 18l8.5-6L6 6z",
+  battery: "M16.67 4H15V2H9v2H7.33A1.33 1.33 0 0 0 6 5.33v15.34C6 21.4 6.6 22 7.33 22h9.34A1.33 1.33 0 0 0 18 20.67V5.33C18 4.6 17.4 4 16.67 4",
   dice: "M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2m2 2a2 2 0 1 0 0 4a2 2 0 0 0 0-4m10 10a2 2 0 1 0 0 4a2 2 0 0 0 0-4m-5-5a2 2 0 1 0 0 4a2 2 0 0 0 0-4",
 };
 
@@ -73,6 +78,27 @@ const TEXT = {
   alsoPhones: ["Auch für Kopfhörer", "Headphones too", "Ook voor koptelefoon", "Casque aussi", "Anche cuffie", "También auriculares", "Także słuchawki"],
   ledNight: ["LED nachts", "LED at night", "Led 's nachts", "LED la nuit", "LED di notte", "LED de noche", "LED w nocy"],
   ledDay: ["LED tagsüber", "LED during the day", "Led overdag", "LED le jour", "LED di giorno", "LED de día", "LED w dzień"],
+  noFigure: ["Kein Tonie auf der Box", "No Tonie on the box", "Geen Tonie op de box", "Aucun Tonie sur la boîte", "Nessun Tonie sulla box", "Ningún Tonie en la caja", "Brak Tonie na boxie"],
+  wakeSelf: ["Wecken geht nur an der Box selbst.", "It can only be woken at the box itself.", "Wekken kan alleen op de box zelf.", "On ne peut la réveiller que sur la boîte.", "Si può svegliare solo dalla box.", "Solo se despierta en la propia caja.", "Obudzić można tylko przy boxie."],
+  noLive: ["Live-Verbindung wird aufgebaut", "Connecting live", "Liveverbinding wordt gemaakt", "Connexion en direct", "Connessione live in corso", "Conectando en vivo", "Łączenie na żywo"],
+  play: ["Abspielen", "Play", "Afspelen", "Lecture", "Riproduci", "Reproducir", "Odtwórz"],
+  pause: ["Pause", "Pause", "Pauze", "Pause", "Pausa", "Pausa", "Pauza"],
+  prev: ["Vorheriges Kapitel", "Previous chapter", "Vorig hoofdstuk", "Chapitre précédent", "Capitolo precedente", "Capítulo anterior", "Poprzedni rozdział"],
+  volumeNow: ["Lautstärke", "Volume", "Volume", "Volume", "Volume", "Volumen", "Głośność"],
+  battery: ["Akku {0}", "Battery {0}", "Batterij {0}", "Batterie {0}", "Batteria {0}", "Batería {0}", "Bateria {0}"],
+  charging: ["lädt", "charging", "laadt op", "en charge", "in carica", "cargando", "ładuje się"],
+  lowBattery: ["Akku fast leer", "Battery almost empty", "Batterij bijna leeg", "Batterie presque vide", "Batteria quasi scarica", "Batería casi agotada", "Bateria prawie pusta"],
+  timer: ["Schlaftimer", "Sleep timer", "Slaaptimer", "Minuterie", "Timer di sonno", "Temporizador", "Wyłącznik czasowy"],
+  timerUntil: ["Schläft um {0} ein", "Falls asleep at {0}", "Gaat slapen om {0}", "S'endort à {0}", "Si addormenta alle {0}", "Se duerme a las {0}", "Zaśnie o {0}"],
+  alarmAt: ["Wecker klingelt um {0}", "Alarm rings at {0}", "Wekker gaat om {0}", "Le réveil sonne à {0}", "La sveglia suona alle {0}", "La alarma suena a las {0}", "Budzik zadzwoni o {0}"],
+  sleepNow: ["Schlafen legen", "Send to sleep", "Laten slapen", "Mettre en veille", "Metti a dormire", "Poner a dormir", "Uśpij"],
+  light: ["Lichtring", "Light ring", "Lichtring", "Anneau lumineux", "Anello luminoso", "Anillo de luz", "Pierścień świetlny"],
+  bedtime: ["Zur Schlafenszeit", "At bedtime", "Bij bedtijd", "Au coucher", "All'ora della nanna", "A la hora de dormir", "W porze snu"],
+  bedtimes: ["Schlafenszeiten aus der App", "Bedtimes from the app", "Bedtijden uit de app", "Couchers de l'application", "Orari della nanna dall'app", "Horas de dormir de la app", "Pory snu z aplikacji"],
+  skipping: ["Klapsen", "Tapping", "Tikken", "Taper", "Colpi", "Toques", "Klepanie"],
+  scrubbing: ["Kippen", "Tilting", "Kantelen", "Incliner", "Inclinazione", "Inclinar", "Przechylanie"],
+  liveHint: ["Gezählt wird, wie lange die Box wirklich spielt.", "Counts how long the box really plays.", "Telt hoe lang de box echt afspeelt.", "Compte la durée réelle de lecture.", "Conta per quanto la box riproduce davvero.", "Cuenta cuánto tiempo reproduce realmente la caja.", "Liczy, jak długo box naprawdę odtwarza."],
+  favorites: ["Meist gehört", "Most played", "Meest beluisterd", "Les plus écoutés", "Più ascoltati", "Más escuchados", "Najczęściej słuchane"],
   more: ["Weitere Einstellungen", "More settings", "Meer instellingen", "Plus de réglages", "Altre impostazioni", "Más ajustes", "Więcej ustawień"],
   less: ["Weniger anzeigen", "Show less", "Minder tonen", "Afficher moins", "Mostra meno", "Mostrar menos", "Pokaż mniej"],
   notes: ["Das fällt auf", "Worth a look", "Dit valt op", "À noter", "Da notare", "A tener en cuenta", "Warto sprawdzić"],
@@ -219,6 +245,9 @@ section { margin-top:28px; } .sechead { display:flex; flex-wrap:wrap; align-item
 .box { min-width:0; padding:18px; border-radius:20px; background:var(--tint); }
 .btop { display:flex; align-items:center; gap:16px; } .bimg { flex:none; width:84px; height:84px; display:grid; place-items:center; color:var(--muted); } .bimg img { width:100%; height:100%; object-fit:contain; } .bimg .i { width:52px; height:52px; }
 .bname { min-width:0; } .bname h3 { font-size:20px; line-height:1.25; overflow-wrap:anywhere; } .stat { display:flex; align-items:center; gap:8px; margin-top:4px; padding:0; border:0; background:none; text-align:left; } .dot { flex:none; width:10px; height:10px; border-radius:50%; background:var(--muted); opacity:.5; } .dot.on { background:var(--good); opacity:1; }
+.player { margin-top:14px; padding:14px; border-radius:16px; background:var(--surface); } .now { display:flex; align-items:center; gap:14px; } .now > div { flex:1; min-width:0; } .now b { display:block; font-size:16px; font-weight:600; line-height:1.3; overflow-wrap:anywhere; } .now small { display:block; font-size:13px; color:var(--muted); overflow-wrap:anywhere; }
+.times { display:flex; justify-content:space-between; margin-top:4px; font-size:12px; color:var(--muted); font-variant-numeric:tabular-nums; } .keys { display:flex; align-items:center; justify-content:center; gap:14px; margin-top:6px; } .keys .sq { width:44px; height:44px; color:var(--ink); } .keys .go { width:56px; height:56px; background:var(--ink); color:var(--surface); } .keys .go:hover:not(:disabled) { background:color-mix(in srgb,var(--ink) 85%,var(--surface)); color:var(--surface); } .keys .go .i { width:28px; height:28px; }
+.rng { display:flex; align-items:center; gap:12px; min-height:40px; } .rng input { flex:1; min-width:0; height:32px; margin:0; accent-color:var(--play); } .rng output { flex:none; width:46px; text-align:right; font-variant-numeric:tabular-nums; } .ctl .row-btn { margin-top:8px; } .rank .pic { width:40px; height:40px; } .fav { display:flex; align-items:center; gap:12px; } .fav > div { flex:1; min-width:0; }
 .ctl { margin-top:16px; } .ctl > label,.ctl > .lab { display:flex; align-items:center; gap:8px; margin-bottom:6px; font-weight:600; } .ctl .i { color:var(--muted); }
 .tog { display:flex; align-items:center; gap:14px; width:100%; min-height:52px; padding:8px 0; border:0; background:none; text-align:left; } .tog > span:first-child { flex:1; min-width:0; } .tog b { display:block; font-weight:600; } .tog small { display:block; font-size:13px; color:var(--muted); }
 .sw { flex:none; position:relative; width:46px; height:28px; border-radius:14px; background:color-mix(in srgb,var(--ink) 28%,var(--surface)); } .sw::after { content:""; position:absolute; top:3px; left:3px; width:22px; height:22px; border-radius:50%; background:#fff; box-shadow:0 1px 2px rgba(0,0,0,.35); transition:transform .15s; } [aria-checked=true] .sw { background:var(--good); } [aria-checked=true] .sw::after { transform:translateX(18px); }
@@ -291,8 +320,8 @@ class ToniesCard extends Base {
     this._schedule();
   }
   get hass() { return this._hass; }
-  connectedCallback() { this._subscribe(); this._timer = setInterval(() => { if (!document.hidden && this._view === "analysis") this._schedule(); }, 5 * 60e3); this._schedule(); }
-  disconnectedCallback() { clearInterval(this._timer); this._unsubscribe(); this._stopMic(); }
+  connectedCallback() { this._subscribe(); this._timer = setInterval(() => { if (!document.hidden && this._view === "analysis") this._schedule(); }, 5 * 60e3); this._second = setInterval(() => this._tick(), 1000); this._schedule(); }
+  disconnectedCallback() { clearInterval(this._timer); clearInterval(this._second); this._unsubscribe(); this._stopMic(); }
   getCardSize() { return 8; }
   getGridOptions() { return { columns: 12, min_columns: 6 }; }
   _schedule() { if (this._frame) return; this._frame = requestAnimationFrame(() => { this._frame = null; this._draw(); }); }
@@ -348,7 +377,7 @@ class ToniesCard extends Base {
     if (v === "overview" || v === "box") parts.push(...this._drawBoxes(v === "overview")); else if (v === "collection") parts.push(...this._drawCollection()); else parts.push(...this._drawAnalysis());
     this._patch(parts);
     const search = this._wrap.querySelector("[data-search]"), sort = this._wrap.querySelector("[data-sort]"); // both survive a look at a figure
-    if (search && search !== this.shadowRoot.activeElement) search.value = this._query; if (sort) sort.value = this._sort;
+    if (search && search !== this.shadowRoot.activeElement) search.value = this._query; if (sort) sort.value = this._sort; this._tick();
   }
   /** Replaces only the parts whose markup changed, so focus and scrolling survive live updates. */
   _patch(parts) {
@@ -359,6 +388,7 @@ class ToniesCard extends Base {
       if (!slot) { slot = { el: document.createElement("div") }; this._slots.set(key, slot); this._wrap.append(slot.el); }
       if (slot.html === html) continue;
       const f = this.shadowRoot.activeElement, inside = f && slot.el.contains(f);
+      if (inside && f.type === "range" && Date.now() - (this._held || 0) < 1000) { setTimeout(() => this._schedule(), 1100); continue; }
       if (inside && ["time", "text"].includes(f.type)) { f.addEventListener("blur", () => setTimeout(() => this._schedule(), 400), { once: true }); continue; } // do not disturb typing
       const name = inside ? f.dataset.key : null;
       slot.el.innerHTML = html; slot.html = html;
@@ -373,6 +403,32 @@ class ToniesCard extends Base {
   _dropdown(x, key, label, options) { const s = this._st(x, key); return s ? `<label class="field"><span>${label}</span><select data-e="${esc(s.entity_id)}" data-key="${esc(s.entity_id)}" ${gone(s) ? "disabled" : ""}>${options.map(([v, n]) => `<option value="${v}" ${v === s.state ? "selected" : ""}>${n}</option>`).join("")}</select></label>` : ""; }
   _timeField(x, key, label) { const s = this._st(x, key); return s ? `<label class="field"><span>${label}</span><input type="time" value="${esc(s.state.slice(0, 5))}" data-e="${esc(s.entity_id)}" data-key="${esc(s.entity_id)}" ${gone(s) ? "disabled" : ""}></label>` : ""; }
 
+  _range01(x, key, label, name = "") {
+    const s = this._st(x, key); if (!s) return "";
+    const player = s.entity_id.startsWith("media_player."), v = player ? (s.attributes.volume_level ?? 0) * 100 : Number(s.state) || 0, step = player ? 100 / 12 : 5, min = player ? 0 : s.attributes.min ?? 0;
+    return `<div class="ctl">${name ? `<div class="lab">${icon(name)}${label}</div>` : `<div class="lab">${label}</div>`}<div class="rng"><input type="range" min="${player || !min ? 0 : 5}" max="100" step="${player ? step.toFixed(4) : 5}" value="${v}" aria-label="${label}" data-e="${esc(s.entity_id)}" data-key="r-${esc(s.entity_id)}" ${gone(s) || (player && s.state === "off") ? "disabled" : ""}><output>${Math.round(v)} %</output></div></div>`;
+  }
+  /** Seconds into the chapter right now, counted on from the last report. */
+  _pos(s) { const a = s.attributes, p = a.media_position; if (p == null) return null; const x = p + (s.state === "playing" ? Math.max(0, Date.now() - Date.parse(a.media_position_updated_at)) / 1000 : 0); return a.media_duration ? Math.min(a.media_duration, x) : x; }
+  _tick() {
+    for (const el of this._wrap.querySelectorAll("[data-pos]")) { const s = this._hass?.states[el.dataset.pos], p = s && this._pos(s); if (p == null) continue; el.querySelector("i").style.width = `${s.attributes.media_duration ? ((p / s.attributes.media_duration) * 100).toFixed(1) : 0}%`; el.nextElementSibling.firstElementChild.textContent = this._len(p); }
+  }
+  _player(b) {
+    const t = this.t, s = this._st(b, "player"); if (!s) return "";
+    if (gone(s)) return `<div class="player"><p class="sub">${t.noLive}</p></div>`;
+    if (s.state === "off") return `<div class="player"><p class="sub">${t.asleep}. ${t.wakeSelf}</p></div>`;
+    const a = s.attributes, f = b.figure, on = s.state === "playing" || s.state === "buffering", id = esc(s.entity_id), key = (act, ic, label, cls = "") => `<button class="sq ${cls}" data-act="media" data-v="${act}" data-e="${id}" data-key="${ic}-${id}" aria-label="${label}" ${f ? "" : "disabled"}>${icon(ic)}</button>`;
+    const track = a.media_title && a.media_title !== f?.title ? a.media_title : "", n = f?.chapters.length;
+    const sub = [track ? f?.title : f?.series, a.media_track && n ? `${a.media_track}/${n}` : ""].filter(Boolean).join(" · ");
+    return `<div class="player"><div class="now"><span class="pic">${this._pic(f?.image, "figure")}</span><div><b>${esc(track || f?.title || t.noFigure)}</b><small>${esc(sub)}</small></div></div>
+      ${f && a.media_duration ? `<span class="meter" data-pos="${id}" style="margin-top:12px"><i></i></span><div class="times"><span>0:00</span><span>${this._len(a.media_duration)}</span></div>` : ""}
+      <div class="keys">${key("media_previous_track", "prev", t.prev)}${on ? key("media_pause", "pause", t.pause, "go") : key("media_play", "play", t.play, "go")}${key("media_next_track", "next", t.tapDir)}</div>${this._range01(b, "player", t.volumeNow, "volume")}</div>`;
+  }
+  _sleep(b) {
+    const t = this.t, p = this._st(b, "player"), s = this._st(b, "sleep_timer"), at = gone(s) ? NaN : Date.parse(s.state), on = at > Date.now(); if (!p || gone(p) || p.state === "off") return "";
+    const btn = (m, text) => `<button class="btn" data-act="timer" data-v="${m}" data-id="${esc(b.device)}" data-key="s${m}-${esc(b.id)}">${text}</button>`;
+    return `<div class="ctl"><div class="lab">${icon("moon")}${t.timer}</div>${on ? `<p>${fill(s.attributes.alarm ? t.alarmAt : t.timerUntil, this._clock(at))}</p>` : ""}<div class="row-btn">${on ? btn(0, t.off) : [15, 30, 60].map((m) => btn(m, `${m} min`)).join("")}<button class="btn" data-act="press" data-e="${esc(this._st(b, "sleep")?.entity_id)}" data-key="z-${esc(b.id)}">${t.sleepNow}</button></div></div>`;
+  }
   _drawBoxes(all) {
     const t = this.t, d = this._data, boxes = this._boxes(), parts = [];
     parts.push(["boxes", boxes.length ? `<div class="boxes">${boxes.map((b) => this._box(b)).join("")}</div>` : `<div class="msg"><b>${t.noBox}</b></div>`]);
@@ -382,20 +438,24 @@ class ToniesCard extends Base {
   }
   _box(b) {
     const t = this.t, a = this._st(b, "awake"), known = !gone(a), awake = a?.state === "on", last = Date.parse(this._val(b, "last_awake")), min = Number(this._val(b, "awake_today")), open = this._open.has(b.id);
-    const today = this._val(b, "awake_today") != null && min >= 1 ? fill(t.todayFor, this._min(min)) : "", state = !b.tracker || !a ? t.noTracker : !known ? t.noTracker : [awake ? t.awake : t.asleep, today || (!awake && last ? fill(t.lastAwake, this._ago(last)) : "")].filter(Boolean).join(" · ");
+    const today = this._val(b, "awake_today") != null && min >= 1 ? fill(t.todayFor, this._min(min)) : "", power = this._val(b, "battery"), state = !(b.tracker || b.live) || !a ? t.noTracker : !known ? t.noTracker : [awake ? t.awake : t.asleep, today || (!awake && last ? fill(t.lastAwake, this._ago(last)) : ""), power != null ? `${fill(t.battery, `${power} %`)}${this._val(b, "charging") === "on" ? `, ${t.charging}` : ""}` : ""].filter(Boolean).join(" · ");
     const night = this._val(b, "schedule") === "on", nightText = night ? fill(t.nightOn, this._hhmm(this._val(b, "night_start") || "0:0"), this._hhmm(this._val(b, "day_start") || "0:0"), this._val(b, "night_volume")) : t.nightOff;
     const led = [["on", t.on], ["dimmed", t.dimmed], ["off", t.off]], ledS = [["unchanged", t.unchanged], ...led], ctl = (i, label, html) => (html ? `<div class="ctl"><div class="lab">${icon(i)}${label}</div>${html}</div>` : "");
     return `<article class="box"><div class="btop"><div class="bimg">${this._pic(b.image, "box")}</div><div class="bname"><h3>${esc(b.name)}</h3>${known ? `<button class="stat sub" data-act="info" data-e="${esc(a.entity_id)}" data-key="i-${esc(b.id)}"><span class="dot ${awake ? "on" : ""}"></span>${state}</button>` : `<p class="stat sub">${state}</p>`}</div></div>
-      ${ctl("volume", t.volume, this._choice(b, "max_volume", this._vols()))}${ctl("phones", t.phones, this._choice(b, "max_headphone_volume", this._vols()))}
+      ${b.live ? this._player(b) + this._sleep(b) + this._range01(b, "max_volume", t.volume, "volume") + this._range01(b, "max_headphone_volume", t.phones, "phones") : ctl("volume", t.volume, this._choice(b, "max_volume", this._vols())) + ctl("phones", t.phones, this._choice(b, "max_headphone_volume", this._vols()))}
       <div class="lines">${this._toggle(b, "schedule", t.night, nightText)}
-      ${night ? `<div class="note ear">${b.pending ? `${icon("alert", "s-warn")}<div role="status"><b>${t.earNow}</b><span>${t.earNowText}</span></div>` : `${icon("info", "s-info")}<div><span>${fill(t.earHint, this._hhmm(this._val(b, "night_start") || "0:0"), this._hhmm(this._val(b, "day_start") || "0:0"))}</span></div>`}</div><div class="two">${this._timeField(b, "night_start", t.from)}${this._dropdown(b, "night_volume", t.nightVol, this._vols())}${this._timeField(b, "day_start", t.to)}${this._dropdown(b, "day_volume", t.dayVol, this._vols())}${open ? this._dropdown(b, "night_led", t.ledNight, ledS) + this._dropdown(b, "day_led", t.ledDay, ledS) : ""}</div>${open ? this._toggle(b, "schedule_headphones", t.alsoPhones) : ""}` : ""}
-      ${open ? `${this._toggle(b, "tap_and_tilt", t.tap, t.tapSub)}${this._st(b, "tap_direction") ? `<div class="ctl" style="padding-bottom:16px;margin-top:0;padding-top:12px"><div class="lab">${t.tapDir}</div>${this._choice(b, "tap_direction", [["left", t.left], ["right", t.right]])}</div>` : ""}` : ""}</div>
+      ${night && !b.live ? `<div class="note ear">${b.pending ? `${icon("alert", "s-warn")}<div role="status"><b>${t.earNow}</b><span>${t.earNowText}</span></div>` : `${icon("info", "s-info")}<div><span>${fill(t.earHint, this._hhmm(this._val(b, "night_start") || "0:0"), this._hhmm(this._val(b, "day_start") || "0:0"))}</span></div>`}</div>` : ""}${night ? `<div class="two">${this._timeField(b, "night_start", t.from)}${this._dropdown(b, "night_volume", t.nightVol, this._vols())}${this._timeField(b, "day_start", t.to)}${this._dropdown(b, "day_volume", t.dayVol, this._vols())}${open ? this._dropdown(b, "night_led", t.ledNight, ledS) + this._dropdown(b, "day_led", t.ledDay, ledS) : ""}</div>${open ? this._toggle(b, "schedule_headphones", t.alsoPhones) : ""}` : ""}
+      ${open ? `${this._toggle(b, "tap_and_tilt", t.tap, t.tapSub)}${this._toggle(b, "skipping", t.skipping)}${this._toggle(b, "scrubbing", t.scrubbing)}${this._st(b, "tap_direction") ? `<div class="ctl" style="padding-bottom:16px;margin-top:0;padding-top:12px"><div class="lab">${t.tapDir}</div>${this._choice(b, "tap_direction", [["left", t.left], ["right", t.right]])}</div>` : ""}` : ""}</div>
+      ${open && b.live ? `${this._range01(b, "light", t.light, "light")}<h4 style="margin-top:20px;font-size:14px">${t.bedtime}</h4>${this._range01(b, "bedtime_volume", t.volume)}${this._range01(b, "bedtime_headphone_volume", t.phones)}${this._range01(b, "bedtime_light", t.light)}${b.bedtimes.length ? `<h4 style="margin-top:20px;font-size:14px">${t.bedtimes}</h4><div class="lines" style="margin-top:6px">${b.bedtimes.map((x) => this._toggle(b, `bedtime_${x.id}`, esc(x.name), [x.sleep, x.wake].filter(Boolean).map((v) => this._hhmm(v)).join(" – "))).join("")}</div>` : ""}` : ""}
       ${open ? ctl("light", t.led, this._choice(b, "led", led)) : ""}<button class="link" data-act="more" data-v="${esc(b.id)}" data-key="m-${esc(b.id)}" aria-expanded="${open}">${open ? t.less : t.more}</button></article>`;
   }
   _notes(boxes) {
     const t = this.t, d = this._data, l = [], add = (cls, ic, a, b, more = "") => l.push(`<li><div class="note">${icon(ic, `s-${cls}`)}<div><b>${a}</b><span>${b}</span>${more}</div></div></li>`);
     if (!d.ok) add("bad", "alert", t.stale, t.staleText);
-    for (const b of boxes || d.boxes) if (b.pending && this._val(b, "schedule") !== "on") add("warn", "sync", t.pending, fill(t.pendingText, esc(b.name)));
+    for (const b of boxes || d.boxes) {
+      if (b.pending && !b.live && this._val(b, "schedule") !== "on") add("warn", "sync", t.pending, fill(t.pendingText, esc(b.name)));
+      const power = this._val(b, "battery"); if (power != null && power < 15 && this._val(b, "charging") !== "on") add("warn", "battery", t.lowBattery, `${esc(b.name)}: ${power} %`);
+    }
     if (!boxes) {
       for (const c of d.creatives) {
         if (c.errors.length) add("bad", "alert", t.failedConv, `${esc(c.name)}: ${[...new Set(c.errors)].map((e) => t[e] && ["wrongFormat", "tooLong"].includes(e) ? t[e] : t.unknownError).join(", ")}`);
@@ -461,14 +521,15 @@ class ToniesCard extends Base {
     const t = this.t, boxes = this._boxes(), b = boxes.find((x) => x.id === this._anBox) || boxes[0], parts = [];
     if (b) {
       if (boxes.length > 1) parts.push(["pick", `<div class="pick">${this._seg(t.box, boxes.map((x) => [x.id, esc(x.name)]), b.id, "anbox")}</div>`]);
-      if (!b.tracker) parts.push(["use", `<section><h3>${t.usage}: ${esc(b.name)}</h3><p class="hint">${t.trackerHint}</p><button class="link" data-act="options" data-key="options">${t.openOptions}</button></section>`]);
+      if (!b.tracker && !b.live) parts.push(["use", `<section><h3>${t.usage}: ${esc(b.name)}</h3><p class="hint">${t.trackerHint}</p><button class="link" data-act="options" data-key="options">${t.openOptions}</button></section>`]);
       else parts.push(["use", this._usage(b)]);
     }
+    const fav = this._favorites(); if (fav) parts.push(["fav", fav]);
     if (this._collection.length) parts.push(["coll", this._collectionFacts()]);
     return parts;
   }
   _load(b) {
-    const id = b.entities.awake_today, n = this._range, key = `${id}|${n}`, slot = this._history.get(key);
+    const id = b.live ? b.entities.played_today : b.entities.awake_today, n = this._range, key = `${id}|${n}`, slot = this._history.get(key);
     if (!id || (slot && (slot.busy || Date.now() - slot.at < 10 * 60e3))) return slot;
     const next = { ...slot, busy: true }; this._history.set(key, next);
     const days = lastDays(n * 2, this._zone), start = new Date(Date.parse(`${days[0]}T00:00:00Z`) - DAY);
@@ -477,9 +538,9 @@ class ToniesCard extends Base {
     return next;
   }
   _usage(b) {
-    const t = this.t, n = this._range, slot = this._load(b), head = `<div class="sechead"><h3>${t.usage}: ${esc(b.name)}</h3>${this._seg(t.range, [[7, t.d7], [30, t.d30], [365, t.d365]], n, "range")}</div>`;
+    const t = this.t, n = this._range, slot = this._load(b), head = `<div class="sechead"><h3>${b.live ? t.playTime : t.usage}: ${esc(b.name)}</h3>${this._seg(t.range, [[7, t.d7], [30, t.d30], [365, t.d365]], n, "range")}</div>`;
     if (!slot?.rows) return `<section>${head}<p class="load">${t.loading}</p></section>`;
-    const all = sumUsage(slot.rows, this._zone).days, keys = lastDays(n * 2, this._zone), old = keys.slice(0, n), now = keys.slice(n), today = now.at(-1), live = Number(this._val(b, "awake_today"));
+    const all = sumUsage(slot.rows, this._zone).days, keys = lastDays(n * 2, this._zone), old = keys.slice(0, n), now = keys.slice(n), today = now.at(-1), live = Number(this._val(b, b.live ? "played_today" : "awake_today") ?? NaN);
     if (Number.isFinite(live)) all.set(today, Math.max(live, all.get(today) || 0)); // statistics lag behind by up to an hour
     const first = [...all.keys()].sort()[0]; if (!first || !slot.rows.length) return `<section>${head}<p class="load">${t.noHist}</p></section>`;
     const days = now.filter((k) => k >= first), vals = days.map((k) => all.get(k) || 0), sum = vals.reduce((a, x) => a + x, 0), avg = sum / days.length, best = Math.max(...vals), activeN = vals.filter((v) => v >= 5).length;
@@ -494,7 +555,11 @@ class ToniesCard extends Base {
     const from = Date.now() - n * DAY, { grid } = sumUsage(slot.rows.filter((r) => r.start >= from), this._zone), weeks = Array(7).fill(0); for (const k of days) weeks[(new Date(`${k}T12:00:00Z`).getUTCDay() + 6) % 7]++;
     const cell = grid.map((r, d) => r.map((v) => (weeks[d] ? v / weeks[d] : 0))), peak = Math.max(...cell.flat()), lim = [0.25, 0.5, 0.75].map((q) => q * peak), cls = (v) => (v < 0.5 ? "" : `h${lim.filter((x) => v > x).length}`), names = Array.from({ length: 7 }, (_, i) => this._dayText(`2024-01-0${i + 1}`, { weekday: "short" }));
     const heat = peak >= 1 ? `<section><h3>${t.hours}</h3><p class="sub">${t.hoursSub}</p><div class="heat" role="img" aria-label="${t.hours}">${cell.map((r, d) => `<span>${names[d]}</span>${r.map((v, h) => `<i class="${cls(v)}" title="${names[d]} ${h}–${h + 1}: ${Math.round(v)} min"></i>`).join("")}`).join("")}<span></span>${Array.from({ length: 24 }, (_, h) => `<span class="hr">${h % 6 ? "" : h}</span>`).join("")}</div><div class="legend">${[0, ...lim].map((v, i) => `<span><i style="background:var(--h${i})"></i>${i ? ">" : "≤"} ${this._n(i ? v : lim[0], peak < 8 ? 1 : 0)} min</span>`).join("")}</div></section>` : "";
-    return `<section>${head}${facts}${chart}<p class="hint">${t.usageHint}</p></section>${heat}`;
+    return `<section>${head}${facts}${chart}<p class="hint">${b.live ? t.liveHint : t.usageHint}</p></section>${heat}`;
+  }
+  _favorites() {
+    const all = [...this._collection, ...this._data.creatives.map((c) => ({ ...c, title: c.name }))], top = Object.entries(this._data.played).map(([id, s]) => [all.find((x) => x.id === id), s]).filter(([x, s]) => x && s >= 60).sort((a, b) => b[1] - a[1]).slice(0, 6);
+    return top.length ? `<section><h3>${this.t.favorites}</h3><div class="rank">${top.map(([x, s]) => `<div class="fav"><span class="pic">${this._pic(x.image, "figure")}</span><div><dt style="display:flex"><b>${esc(x.title)}</b><span>${this._min(s / 60)}</span></dt><span class="meter"><i style="width:${((s / top[0][1]) * 100).toFixed(1)}%"></i></span></div></div>`).join("")}</div></section>` : "";
   }
   _collectionFacts() {
     const t = this.t, l = this._collection, secs = l.reduce((a, x) => a + x.seconds, 0), by = new Map(), long = [...l].sort((a, b) => b.seconds - a.seconds)[0], fresh = l.filter((x) => x.seen && Date.now() - Date.parse(x.seen) < 365 * DAY).length;
@@ -512,7 +577,7 @@ class ToniesCard extends Base {
   async _call(name, data) { try { await this._hass.callService(DOMAIN, name, data); return true; } catch { this._schedule(); return false; } } // Home Assistant shows the reason itself
   _setEntity(id, value) {
     const domain = id.split(".")[0], s = this._hass.states[id];
-    const [service, data] = domain === "switch" ? [s.state === "on" ? "turn_off" : "turn_on", {}] : domain === "time" ? ["set_value", { time: `${value}:00` }] : ["select_option", { option: value }];
+    const [service, data] = domain === "switch" ? [s.state === "on" ? "turn_off" : "turn_on", {}] : domain === "time" ? ["set_value", { time: `${value}:00` }] : domain === "number" ? ["set_value", { value: Number(value) }] : domain === "media_player" ? ["volume_set", { volume_level: Number(value) / 100 }] : ["select_option", { option: value }];
     this._hass.callService(domain, service, { entity_id: id, ...data }).catch(() => { for (const slot of this._slots.values()) slot.html = null; this._schedule(); });
   }
   _go(key) { this._draw(); if (this.getBoundingClientRect().top < 0) this.scrollIntoView({ block: "start" }); this._wrap.querySelector(`[data-key="${CSS.escape(key)}"]`)?.focus({ preventScroll: true }); }
@@ -524,6 +589,9 @@ class ToniesCard extends Base {
     switch (act) {
       case "view": this._view = v; this._figure = this._tonie = null; this._reset(); return this._draw();
       case "toggle": case "select": return this._setEntity(id, v);
+      case "media": return this._hass.callService("media_player", v, { entity_id: id }).catch(() => {});
+      case "press": return this._hass.callService("button", "press", { entity_id: id }).catch(() => {});
+      case "timer": return this._call("sleep_timer", { device_id: el.dataset.id, minutes: Number(v) });
       case "info": return this.dispatchEvent(new CustomEvent("hass-more-info", { bubbles: true, composed: true, detail: { entityId: id } }));
       case "more": this._open.has(v) ? this._open.delete(v) : this._open.add(v); return this._draw();
       case "read": return this._call("read_messages", {});
@@ -554,10 +622,11 @@ class ToniesCard extends Base {
   }
   _change(e) {
     const el = e.target; if (el.dataset.sort !== undefined) { this._sort = el.value; return this._draw(); }
+    if (el.type === "range") this._held = 0;
     if (el.dataset.e && el.value) this._setEntity(el.dataset.e, el.value);
   }
   _input(e) {
-    const el = e.target; if (el.dataset.search !== undefined) { this._query = el.value; this._limit = 60; this._draw(); }
+    const el = e.target; if (el.type === "range") { this._held = Date.now(); const o = el.parentElement.querySelector("output"); if (o) o.textContent = `${Math.round(el.value)} %`; } else if (el.dataset.search !== undefined) { this._query = el.value; this._limit = 60; this._draw(); }
     else if (el.dataset.title) this._draft.titles[el.dataset.title] = el.value;
     else if (el.dataset.rec !== undefined) this._mic.name = el.value;
   }

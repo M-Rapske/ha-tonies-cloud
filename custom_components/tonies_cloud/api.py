@@ -31,6 +31,9 @@ SIMPLE_QUERY = """
   creativeTonies { id tune { item { title } } }
 } }
 """
+CHAPTER_QUERY = """
+{ households { id contentTonies { id chapters { name } secondsPresent } } }
+"""
 
 
 class ToniesError(Exception):
@@ -111,6 +114,13 @@ class ToniesClient:
                     return self._access or ""
             await self.async_login()
             return self._access or ""
+
+    async def async_fresh_token(self) -> tuple[str, float]:
+        """Return a token for the live connection and the seconds it is still valid."""
+        if self._expires - time.monotonic() < 200:
+            self._expires = 0
+        token = await self._token()
+        return token, self._expires + 30 - time.monotonic()
 
     # ---------- requests ----------
     async def _request(self, method: str, path: str, payload: Any = None) -> Any:
@@ -209,6 +219,8 @@ class ToniesClient:
                 cursor = info.get("endCursor")
                 if not info.get("hasNextPage") or not cursor:
                     break
+            if nodes and not any(n.get("chapters") for n in nodes):
+                await self._add_chapters(nodes)
             return nodes, tunes
         except ToniesAuthError:
             raise
@@ -216,6 +228,41 @@ class ToniesClient:
             if simple is None:
                 raise err from simple_error
             return simple, tunes
+
+    async def _add_chapters(self, nodes: list[dict[str, Any]]) -> None:
+        """Some accounts get chapters only by household, with names and the total length."""
+        try:
+            houses = (await self._graphql(CHAPTER_QUERY)).get("households") or []
+        except ToniesAuthError:
+            raise
+        except ToniesError:
+            return
+        found = {t["id"]: t for h in houses for t in h.get("contentTonies") or []}
+        for node in nodes:
+            more = found.get(node.get("id")) or {}
+            node["chapters"] = more.get("chapters") or []
+            node["secondsPresent"] = more.get("secondsPresent")
+
+    async def async_playback_info(self, box: str, tonie: str, version: int) -> dict[str, Any]:
+        """Title and chapters of the figure on a Toniebox 2."""
+        data = await self._request("GET", f"/playback-info/{box}/{tonie}?contentVersion={version}")
+        return data if isinstance(data, dict) else {}
+
+    async def async_bedtimes(self, household: str, box: str) -> list[dict[str, Any]]:
+        """Bedtimes of a Toniebox 2 as set in the app."""
+        data = await self._request("GET", f"/households/{household}/tonieboxes/{box}/bedtime-schedules")
+        if isinstance(data, dict):
+            data = data.get("results") or data.get("bedtimeSchedules")
+        return [x for x in data or [] if isinstance(x, dict) and x.get("id")]
+
+    async def async_save_bedtime(
+        self, household: str, box: str, bedtime: str | None, fields: dict[str, Any]
+    ) -> None:
+        path = f"/households/{household}/tonieboxes/{box}/bedtime-schedules"
+        await self._request("PATCH" if bedtime else "POST", f"{path}/{bedtime}" if bedtime else path, fields)
+
+    async def async_delete_bedtime(self, household: str, box: str, bedtime: str) -> None:
+        await self._request("DELETE", f"/households/{household}/tonieboxes/{box}/bedtime-schedules/{bedtime}")
 
     async def async_notifications(self) -> list[dict[str, Any]]:
         return await self._list("/notifications")

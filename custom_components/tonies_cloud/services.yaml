@@ -226,6 +226,101 @@ remove_tune:
       selector:
         text:
 
+sleep_timer:
+  fields:
+    device_id:
+      required: true
+      selector:
+        device:
+          filter:
+            - integration: tonies_cloud
+              model: Toniebox 2
+    minutes:
+      required: true
+      selector:
+        number:
+          min: 0
+          max: 1092
+          mode: box
+          unit_of_measurement: min
+
+set_alarm:
+  fields:
+    device_id:
+      required: true
+      selector:
+        device:
+          filter:
+            - integration: tonies_cloud
+              model: Toniebox 2
+    time:
+      required: true
+      selector:
+        time:
+    tone:
+      default: morning_glow
+      selector:
+        select:
+          translation_key: tone
+          options: ["morning_glow", "birdsong", "bouncing_sounds", "wake_up_call", "good_morning_beat"]
+    volume:
+      default: 50
+      selector:
+        number:
+          min: 0
+          max: 100
+          mode: box
+          unit_of_measurement: "%"
+    morning_light:
+      default: true
+      selector:
+        boolean:
+
+save_bedtime:
+  fields:
+    device_id:
+      required: true
+      selector:
+        device:
+          filter:
+            - integration: tonies_cloud
+              model: Toniebox 2
+    bedtime_id:
+      selector:
+        text:
+    name:
+      selector:
+        text:
+    sleep_time:
+      selector:
+        time:
+    wakeup_time:
+      selector:
+        time:
+    days:
+      selector:
+        select:
+          multiple: true
+          translation_key: day
+          options: ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"]
+    enabled:
+      selector:
+        boolean:
+
+delete_bedtime:
+  fields:
+    device_id:
+      required: true
+      selector:
+        device:
+          filter:
+            - integration: tonies_cloud
+              model: Toniebox 2
+    bedtime_id:
+      required: true
+      selector:
+        text:
+
 read_messages:
 
 refresh:
